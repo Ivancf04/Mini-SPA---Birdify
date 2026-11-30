@@ -1,606 +1,256 @@
-/* ── reset y base ── */
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
+/* ==========================================================================
+   SHELL STATUS BANNERS, SKELETON LOADER & PWA MODALS
+   ========================================================================== */
+
+.badge-installed {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(144, 216, 128, 0.18);
+  color: #9ce38c;
+  border: 1px solid rgba(144, 216, 128, 0.42);
+  border-radius: var(--r-full);
+  padding: 3px 9px;
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  font-weight: 700;
 }
 
-html {
-  font-size: 100%;
-  /* 1rem*/
+.network-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: var(--r-full);
+  background: rgba(255, 193, 100, 0.22);
+  border: 1px solid rgba(255, 193, 100, 0.45);
+  color: #ffd089;
 }
 
-body {
-  font-family: system-ui, sans-serif;
-  margin: 0;
-  color: #1e2761;
-  background: #f7f8fb;
-  line-height: 1.5;
-}
-
-/* header cel base */
-header {
-  background: #018547;
-  color: rgb(255, 255, 255);
-  /* Móvil: padding más pequeño, columna apilada */
-  padding: 0.75rem 1rem;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.5rem;
-  box-shadow: 0 0.125rem 0.5rem rgba(0, 0, 0, 0.08);
-}
-
-header h1 {
-  margin: 0;
-  font-size: 1.5rem;
-  letter-spacing: 0.02em;
-}
-
-/* Nav cel base */
-nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1rem;
-}
-
-nav a {
-  color: #ffffff;
-  text-decoration: none;
-  font-weight: 600;
-  font-size: 0.9rem;
-  padding: 0.25rem 0;
-  border-bottom: 2px solid transparent;
-  transition: border-color 0.2s;
-}
-
-nav a:hover,
-nav a[aria-current="page"] {
-  border-bottom-color: #cadcfc;
-}
-
-/* contenedor raiz celular base*/
-#app {
-  padding: 1rem;
-  /* rem de espaciado relativo */
-  min-height: 50vh;
-}
-
-/* footer (celular base */
-footer {
+.network-banner,
+.notification-banner {
+  padding: 10px var(--sp-md);
   text-align: center;
-  padding: 1rem;
-  color: #018547;
-  font-size: 0.8rem;
-  border-top: 1px solid #e5e7eb;
-  margin-top: 2rem;
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  background: var(--color-warning-bg);
+  color: var(--text-primary);
+  border-bottom: 1px solid var(--border-subtle);
 }
 
-/* skeleton loader */
-/* visible mientras el router resuelve la vista */
+.network-banner[data-variant="online"],
+.network-banner--online,
+.notification-banner[data-variant="granted"],
+.notification-banner--success {
+  background: var(--color-success-bg);
+  color: var(--color-primary);
+}
+
+html[data-theme="dark"] .network-banner[data-variant="online"],
+html[data-theme="dark"] .notification-banner[data-variant="granted"] {
+  color: var(--color-sub-container);
+}
+
+.network-banner[data-variant="offline"],
+.network-banner--offline,
+.notification-banner[data-variant="denied"],
+.notification-banner--error {
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
+}
+
+/* Shimmer Skeleton Loader (Opt-in reduced-motion safe) */
 .skeleton-loader {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  padding: 1rem 0;
+  display: grid;
+  gap: var(--sp-md);
 }
 
 .skeleton-block {
-  background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
-  background-size: 200% 100%;
-  animation: skeleton-shimmer 1.4s infinite;
-  border-radius: 0.5rem;
+  background: var(--color-component);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--r-lg);
+
+  @media (prefers-reduced-motion: no-preference) {
+    background: linear-gradient(
+      90deg,
+      var(--color-component) 25%,
+      var(--color-surface-dim) 50%,
+      var(--color-component) 75%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 1.4s infinite linear;
+  }
 }
 
 .skeleton-block.title {
-  height: 1.75rem;
-  width: 50%;
+  height: 40px;
+  width: min(380px, 65%);
+  border-radius: var(--r-md);
 }
 
 .skeleton-block.card {
-  height: 6rem;
-  width: 100%;
+  height: 150px;
 }
 
-@keyframes skeleton-shimmer {
+@keyframes shimmer {
   0% {
     background-position: 200% 0;
   }
-
   100% {
     background-position: -200% 0;
   }
 }
 
-/* Componentes de Estado de error */
-.error-card {
-  background: #fef2f2;
-  border: 1px solid #fca5a5;
-  border-radius: 0.625rem;
-  padding: 1.5rem;
-  color: #991b1b;
-}
-
-.error-card h2,
-.error-card h3 {
-  color: #b91c1c;
-  margin-top: 0;
-  margin-bottom: 0.5rem;
-}
-
-.error-badge {
-  display: inline-block;
-  font-size: 0.75rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  padding: 0.25rem 0.625rem;
-  border-radius: 9999px;
-  margin-bottom: 0.75rem;
-  background: #fee2e2;
-  color: #991b1b;
-  border: 1px solid #fca5a5;
-}
-
-.error-badge--timeout {
-  background: #fef3c7;
-  color: #92400e;
-  border-color: #fcd34d;
-}
-
-.error-badge--network {
-  background: #fee2e2;
-  color: #991b1b;
-  border-color: #fca5a5;
-}
-
-.error-badge--server {
-  background: #ede9fe;
-  color: #5b21b6;
-  border-color: #c4b5fd;
-}
-
-.error-suggestion {
-  color: #7f1d1d;
-  margin-top: 0.5rem;
-}
-
-.error-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 1rem;
-  margin-top: 1.25rem;
-}
-
-.btn-retry {
-  background: #b91c1c;
-  color: #ffffff;
-  border: none;
-  padding: 0.5rem 1.1rem;
-  border-radius: 0.375rem;
-  font-weight: 600;
-  font-size: 0.875rem;
-  cursor: pointer;
-  transition: background-color 0.2s, transform 0.1s;
-  text-decoration: none;
-  display: inline-block;
-}
-
-.btn-retry:hover {
-  background: #991b1b;
-}
-
-.btn-retry:active {
-  transform: scale(0.97);
-}
-
-/* breakpoint: tablet*/
-@media (min-width: 37.5rem) {
-
-  /* 600px */
-  header {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    padding: 1rem 1.5rem;
-  }
-
-  header h1 {
-    font-size: 1.75rem;
-  }
-
-  nav a {
-    font-size: 0.95rem;
-  }
-
-  #app {
-    padding: 1.5rem;
-  }
-}
-
-/* breakpoint: desktop 900px */
-@media (min-width: 56.25rem) {
-
-  /* 900px */
-  header {
-    padding: 1rem 2.5rem;
-  }
-
-  header h1 {
-    font-size: 2rem;
-  }
-
-  #app {
-    padding: 2rem 2.5rem;
-    max-width: 72rem;
-    margin-inline: auto;
-  }
-}
-/* ── Estado de conectividad (Ejercicio 4 · Offline First) ── */
-.network-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.03em;
-  padding: 0.2rem 0.65rem;
-  border-radius: 9999px;
-  background: #fef3c7;
-  color: #78350f;
-  border: 1px solid #fbbf24;
-  animation: network-pulse 2s ease-in-out infinite;
-}
-
-.network-badge[data-variant="fallback"] {
-  background: #e0e7ff;
-  color: #312e81;
-  border-color: #a5b4fc;
-  animation: none;
-}
-
-.network-badge[hidden],
-.network-banner[hidden] {
-  display: none;
-}
-
-.network-banner {
-  position: sticky;
-  top: 0;
-  z-index: 50;
-  padding: 0.6rem 1rem;
-  font-size: 0.875rem;
-  text-align: center;
-  background: #fffbeb;
-  color: #78350f;
-  border-bottom: 1px solid #fcd34d;
-}
-
-.network-banner[data-variant="fallback"] {
-  background: #eef2ff;
-  color: #312e81;
-  border-bottom-color: #a5b4fc;
-}
-
-.network-banner[data-variant="online"] {
-  background: #ecfdf5;
-  color: #065f46;
-  border-bottom-color: #6ee7b7;
-}
-
-@keyframes network-pulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.6); }
-  50% { box-shadow: 0 0 0 0.35rem rgba(251, 191, 36, 0); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .network-badge { animation: none; }
-}
-
-/* ── Contenido propio servido desde /data (boletín y consejos) ── */
-.content-panel {
-  border-left: 4px solid #018547;
-  margin-bottom: 1.5rem;
-}
-
-.content-panel h2,
-.content-panel h3 {
-  margin-top: 0;
-}
-
-.content-panel ul {
-  margin: 0.5rem 0 0;
-  padding-left: 1.1rem;
-}
-
-.content-panel li + li {
-  margin-top: 0.35rem;
-}
-
-.content-source {
-  display: inline-block;
-  font-size: 0.75rem;
-  padding: 0.1rem 0.5rem;
-  border-radius: 9999px;
-  background: #ecfdf5;
-  color: #065f46;
-  border: 1px solid #a7f3d0;
-}
-
-.content-source--cache {
-  background: #eef2ff;
-  color: #312e81;
-  border-color: #c7d2fe;
-}
-
-/* ── Grupo de marca en header y badge de modo instalado (Requisito 5) ── */
-.brand-group {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-}
-
-.badge-installed {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-  font-size: 0.72rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  padding: 0.2rem 0.55rem;
-  border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.22);
-  color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.4);
-}
-
-/* ── Botón Instalar app en el Shell (Requisito 4) ── */
-.btn-install {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  background: #ffffff;
-  color: #018547;
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  border-radius: 0.375rem;
-  padding: 0.3rem 0.75rem;
-  font-size: 0.85rem;
-  font-weight: 700;
-  cursor: pointer;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
-  transition: all 0.2s ease;
-}
-
-.btn-install:hover {
-  background: #f0fdf4;
-  color: #016837;
-  transform: translateY(-1px);
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.18);
-}
-
-.btn-install:active {
-  transform: translateY(0);
-}
-
-.btn-install--guide {
-  background: rgba(255, 255, 255, 0.15);
-  color: #ffffff;
-  border: 1px dashed rgba(255, 255, 255, 0.6);
-  box-shadow: none;
-}
-
-.btn-install--guide:hover {
-  background: rgba(255, 255, 255, 0.28);
-  color: #ffffff;
-}
-
-.btn-install[hidden],
-.badge-installed[hidden],
-.install-modal-backdrop[hidden] {
-  display: none !important;
-}
-
-/* ── Modal accesible de Instrucciones de Instalación (Plan B - Requisito 5) ── */
-.install-modal-backdrop {
+/* Modals & Dialog Overlays */
+.install-modal-backdrop,
+.modal-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 1000;
-  background: rgba(15, 23, 42, 0.65);
-  backdrop-filter: blur(4px);
+  background: rgba(6, 15, 13, 0.62);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 1rem;
-  animation: modal-fade-in 0.2s ease-out;
+  padding: var(--sp-md);
+  z-index: 1100;
+  overscroll-behavior: contain;
 }
 
-.install-modal-card {
-  background: #ffffff;
-  color: #1e2761;
+.install-modal-backdrop[hidden],
+.modal-backdrop[hidden] {
+  display: none !important;
+}
+
+.install-modal-card,
+.modal-card {
+  background: var(--color-canvas);
+  color: var(--text-primary);
+  border-radius: var(--r-xl);
+  padding: var(--sp-lg);
+  max-width: 480px;
   width: 100%;
-  max-width: 32rem;
-  border-radius: 0.75rem;
-  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2), 0 10px 10px -5px rgba(0, 0, 0, 0.1);
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
+  box-shadow: var(--shadow-modal);
+  border: 1px solid var(--border-strong);
+  overscroll-behavior: contain;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: modalPop 0.2s var(--ease-out) both;
+  }
+}
+
+@keyframes modalPop {
+  from {
+    opacity: 0;
+    scale: 0.96;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
 }
 
 .install-modal-header {
   display: flex;
-  align-items: center;
   justify-content: space-between;
-  padding: 1rem 1.25rem;
-  background: #018547;
-  color: #ffffff;
+  align-items: center;
+  gap: var(--sp-sm);
+  margin-bottom: var(--sp-md);
+  padding-bottom: var(--sp-sm);
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .install-modal-header h3 {
   margin: 0;
-  font-size: 1.15rem;
 }
 
 .install-modal-close {
-  background: transparent;
-  border: none;
-  color: #ffffff;
-  font-size: 1.5rem;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--r-full);
+  background: var(--color-component);
+  border: 1px solid var(--border-subtle);
+  font-size: 1.25rem;
   line-height: 1;
+  color: var(--text-secondary);
   cursor: pointer;
-  padding: 0 0.25rem;
-  opacity: 0.85;
-  transition: opacity 0.15s;
-}
-
-.install-modal-close:hover {
-  opacity: 1;
-}
-
-.install-modal-body {
-  padding: 1.25rem;
-  font-size: 0.95rem;
-  line-height: 1.6;
-}
-
-.install-modal-body h4 {
-  margin: 0 0 0.5rem;
-  color: #018547;
-}
-
-.install-steps {
-  list-style: none;
-  padding: 0;
-  margin: 0.75rem 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-.install-step-item {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.75rem;
-}
-
-.install-step-number {
-  flex-shrink: 0;
-  width: 1.6rem;
-  height: 1.6rem;
-  border-radius: 50%;
-  background: #018547;
-  color: #ffffff;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.8rem;
-  font-weight: 700;
 }
 
-.install-step-text {
-  flex: 1;
+.install-modal-close:hover {
+  background: var(--color-component-hover);
+  color: var(--text-primary);
 }
 
-.install-modal-footer {
-  padding: 0.75rem 1.25rem 1.25rem;
+/* Native <dialog> Modal Confirmation (dialog + prevent-page-scroll-under-modal-dialog) */
+dialog.confirm-dialog {
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-xl);
+  background: var(--color-canvas);
+  color: var(--text-primary);
+  max-inline-size: min(460px, calc(100% - 32px));
+  inline-size: 100%;
+  box-shadow: var(--shadow-modal);
+}
+
+dialog.confirm-dialog[open] {
+  padding: var(--sp-lg);
+}
+
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgba(6, 15, 13, 0.58);
+  backdrop-filter: blur(4px);
+}
+
+.confirm-dialog__title {
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  font-weight: 800;
+  margin: 0 0 8px;
+  color: var(--text-primary);
+}
+
+.confirm-dialog__actions {
   display: flex;
   justify-content: flex-end;
-  border-top: 1px solid #e5e7eb;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: var(--sp-lg);
 }
 
-@keyframes modal-fade-in {
-  from { opacity: 0; transform: scale(0.96); }
-  to { opacity: 1; transform: scale(1); }
+/* Inline Feedback Banners */
+.feedback-banner {
+  padding: 10px 14px;
+  border-radius: var(--r-sm);
+  margin-bottom: var(--sp-md);
+  font-size: var(--fs-sm);
+  background: var(--color-success-bg);
+  color: var(--color-primary);
+  border: 1px solid var(--border-subtle);
 }
 
-/* Modo oscuro para modal */
-[data-theme="dark"] .install-modal-card {
-  background: #1e293b;
-  color: #f1f5f9;
-  border: 1px solid #334155;
+html[data-theme="dark"] .feedback-banner {
+  color: var(--color-sub-container);
 }
 
-[data-theme="dark"] .install-modal-footer {
-  border-top-color: #334155;
+.feedback-banner--error {
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
+  border-color: rgba(198, 40, 40, 0.2);
 }
 
-[data-theme="dark"] .install-modal-body h4 {
-  color: #34d399;
+html[data-theme="dark"] .feedback-banner--error {
+  color: var(--color-danger);
 }
-
-/* ── Control de permisos de Notificaciones Locales en el Shell ── */
-.btn-notification {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  background: rgba(255, 255, 255, 0.16);
-  color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.7);
-  border-radius: 0.375rem;
-  padding: 0.3rem 0.7rem;
-  font-size: 0.82rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.btn-notification:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.28);
-}
-
-.btn-notification[data-permission-state="granted"] {
-  background: #ecfdf5;
-  color: #065f46;
-  border-color: #a7f3d0;
-  font-weight: 700;
-}
-
-.btn-notification[data-permission-state="granted"]:hover {
-  background: #d1fae5;
-}
-
-.btn-notification[data-permission-state="denied"] {
-  background: #fef2f2;
-  color: #991b1b;
-  border-color: #fca5a5;
-  font-weight: 700;
-}
-
-.btn-notification[data-permission-state="denied"]:hover {
-  background: #fee2e2;
-}
-
-.btn-notification[data-permission-state="unsupported"] {
-  opacity: 0.65;
-  cursor: not-allowed;
-  border-style: dashed;
-}
-
-.notification-banner {
-  padding: 0.6rem 1rem;
-  font-size: 0.85rem;
-  text-align: center;
-  background: #eef2ff;
-  color: #312e81;
-  border-bottom: 1px solid #c7d2fe;
-}
-
-.notification-banner[data-variant="denied"] {
-  background: #fef2f2;
-  color: #991b1b;
-  border-bottom-color: #fca5a5;
-}
-
-.notification-banner[data-variant="granted"] {
-  background: #ecfdf5;
-  color: #065f46;
-  border-bottom-color: #6ee7b7;
-}
-
-.notification-banner[hidden] {
-  display: none !important;
-}
-
-

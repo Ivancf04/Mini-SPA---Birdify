@@ -7,7 +7,7 @@ import {
   getCachedUrls,
 } from "../pwa/registerSW.js";
 import { getInstallDiagnosticState } from "../pwa/installPrompt.js";
-import { getAllOutbox, getOutboxCount } from "../services/dbService.js";
+import { getAllOutbox } from "../services/dbService.js";
 import {
   isNativeBackgroundSyncSupported,
   isBackgroundSyncActive,
@@ -18,6 +18,7 @@ import {
 } from "../services/syncService.js";
 import { getNotificationDiagnosticState } from "../pwa/notifications.js";
 import { getPushDiagnosticState } from "../pwa/pushNotifications.js";
+import { icon } from "../components/icons.js";
 
 /**
  * Vista de diagnóstico:
@@ -30,21 +31,14 @@ import { getPushDiagnosticState } from "../pwa/pushNotifications.js";
  * 7. Mecanismos de persistencia (localStorage, sessionStorage, Cookie).
  */
 export default async function DiagnosticView() {
-  // Datos de almacenamiento
   const theme = getLocal(KEYS.THEME);
   const search = getSession(KEYS.HOME_SEARCH);
   const visits = getCookie(KEYS.VISITS_COOKIE);
 
-  // Datos en vivo de instalabilidad PWA
   const installState = getInstallDiagnosticState();
-
-  // Datos en vivo del Service Worker
   const swData = await getSWDiagnosticData();
-
-  // Entradas actuales en Cache Storage
   const cachedEntries = await getCachedUrls();
 
-  // Datos de sincronización offline-first
   let outboxItems = [];
   try {
     outboxItems = await getAllOutbox();
@@ -60,7 +54,6 @@ export default async function DiagnosticView() {
   const notifState = getNotificationDiagnosticState();
   const pushDiag = await getPushDiagnosticState();
 
-  // Definicion de las 5 rutas minimas requeridas para la verificacion de scope
   const testRoutes = [
     {
       label: "La raiz del proyecto",
@@ -91,41 +84,51 @@ export default async function DiagnosticView() {
 
   return `
     <section class="view-diagnostic">
+      <div class="page-header">
+        <div>
+          <h2>Centro de Diagnóstico Técnico</h2>
+          <p class="page-subtitle">
+            Inspección en tiempo real del Service Worker, Cache API, IndexedDB Outbox, Background Sync y suscripciones Web Push VAPID.
+          </p>
+        </div>
+      </div>
+
       <!-- 1. Diagnostico del Service Worker -->
       <div class="card diagnostic-panel">
         <div class="diagnostic-panel-header">
-          <h2>Diagnostico de Service Worker</h2>
+          <h2>1. Diagnóstico de Service Worker</h2>
           <button id="refresh-sw-btn" type="button" class="btn-action">
-            Actualizar estado
+            ${icon("refresh-cw", { size: 14 })}
+            <span>Actualizar estado</span>
           </button>
         </div>
-        <p class="subtitle">Inspeccion en vivo del registro, contexto y control del Service Worker.</p>
+        <p class="subtitle">Inspección en vivo del registro, contexto seguro y control del Service Worker.</p>
 
         <div class="diagnostic-row">
           <div>
-            <strong>Navegador soporta Service Workers?</strong>
-            <p id="diag-sw-supported">${swData.supported ? "Si" : "No"}</p>
+            <strong>¿Navegador soporta Service Workers?</strong>
+            <p id="diag-sw-supported">${swData.supported ? "Sí" : "No"}</p>
           </div>
         </div>
 
         <div class="diagnostic-row">
           <div>
-            <strong>Contexto seguro (HTTPS o localhost)?</strong>
-            <p id="diag-sw-secure">${swData.isSecure ? "Si (isSecureContext)" : "No"}</p>
+            <strong>¿Contexto seguro (HTTPS o localhost)?</strong>
+            <p id="diag-sw-secure">${swData.isSecure ? "Sí (isSecureContext)" : "No"}</p>
           </div>
         </div>
 
         <div class="diagnostic-row">
           <div>
-            <strong>SW registrado?</strong>
-            <p id="diag-sw-registered">${swData.registered ? "Si" : "No"}</p>
+            <strong>¿SW registrado?</strong>
+            <p id="diag-sw-registered">${swData.registered ? "Sí" : "No"}</p>
           </div>
         </div>
 
         <div class="diagnostic-row">
           <div>
-            <strong>Controla esta pagina?</strong>
-            <p id="diag-sw-controls">${swData.controlsPage ? "Si (navigator.serviceWorker.controller activo)" : "No (normal en primera carga, recarga con F5)"}</p>
+            <strong>¿Controla esta página?</strong>
+            <p id="diag-sw-controls">${swData.controlsPage ? "Sí (navigator.serviceWorker.controller activo)" : "No (normal en primera carga, recarga con F5)"}</p>
           </div>
         </div>
 
@@ -155,10 +158,10 @@ export default async function DiagnosticView() {
         </div>
       </div>
 
-      <!-- 6. Sincronización Offline-First y Background Sync (Requisitos 4 y 5) -->
+      <!-- 6. Sincronización Offline-First y Background Sync -->
       <div class="card diagnostic-panel">
         <div class="diagnostic-panel-header">
-          <h2>Sincronización Offline-First & Background Sync</h2>
+          <h2>2. Sincronización Offline-First &amp; Background Sync</h2>
           <span class="badge-status ${bgSyncActive ? "badge-state-activated" : "badge-state-installing"}">
             ${bgSyncActive ? "BACKGROUND SYNC ACTIVO" : "PLAN B ACTIVO"}
           </span>
@@ -202,7 +205,6 @@ export default async function DiagnosticView() {
           </div>
         </div>
 
-        <!-- Simulación reversible de Plan B (Requisito 5) -->
         <div class="diagnostic-row">
           <div>
             <strong>Simulación reversible: Forzar modo sin Background Sync</strong>
@@ -220,35 +222,35 @@ export default async function DiagnosticView() {
           </div>
         </div>
 
-        <!-- Endpoint del backend y prueba de conectividad -->
         <div class="diagnostic-row">
           <div style="flex: 1;">
             <strong>Endpoint del servidor de avistamientos:</strong>
             <p class="subtitle" style="margin: 0.25rem 0;">Configura la URL real del backend receptor.</p>
-            <input type="text" id="diag-backend-endpoint-input" value="${apiEndpoint}" style="width: 100%; max-width: 400px; padding: 0.4rem; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 0.85rem;" />
+            <input type="text" id="diag-backend-endpoint-input" class="diagnostic-input" value="${apiEndpoint}" />
           </div>
-          <div style="display: flex; gap: 0.5rem; align-items: flex-end;">
+          <div style="display: flex; gap: 0.5rem; align-items: flex-end; flex-wrap: wrap;">
             <button id="btn-save-endpoint" type="button" class="btn-action">Guardar URL</button>
             <button id="btn-ping-backend" type="button" class="btn-clear">Probar Ping</button>
           </div>
         </div>
-        <div id="backend-ping-feedback" class="feedback-box" style="display: none; margin-top: 0.5rem;"></div>
+        <div id="backend-ping-feedback" class="feedback-box" style="display: none;"></div>
 
-        <!-- Inspección de la Cola Outbox -->
         <div style="margin-top: 1.5rem;">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 0.5rem;">
             <strong>Cola de Operaciones Pendientes (Store 'outbox'): ${outboxItems.length} elementos</strong>
-            <div style="display: flex; gap: 0.5rem;">
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
               <button id="btn-diag-process-planb" type="button" class="btn-action" title="Procesar cola manualmente ahora">
-                🔄 Procesar Cola (Plan B)
+                ${icon("refresh-cw", { size: 13 })}
+                <span>Procesar Cola (Plan B)</span>
               </button>
               <button id="btn-diag-clear-server" type="button" class="btn-warning" title="Limpiar avistamientos en el servidor para reiniciar pruebas">
-                🗑️ Limpiar Servidor
+                ${icon("trash-2", { size: 13 })}
+                <span>Limpiar Servidor</span>
               </button>
             </div>
           </div>
 
-          <div class="table-container">
+          <div class="table-container" tabindex="0" role="region" aria-label="Cola de operaciones pendientes outbox">
             <table class="scope-table">
               <thead>
                 <tr>
@@ -263,7 +265,7 @@ export default async function DiagnosticView() {
               <tbody id="outbox-table-body">
                 ${
                   outboxItems.length === 0
-                    ? `<tr><td colspan="6" style="text-align: center; color: #6b7280;">No hay operaciones pendientes en la cola outbox.</td></tr>`
+                    ? `<tr><td colspan="6" style="text-align: center; color: var(--text-muted);">No hay operaciones pendientes en la cola outbox.</td></tr>`
                     : outboxItems
                         .map(
                           (item) => `
@@ -273,7 +275,7 @@ export default async function DiagnosticView() {
                         <td><small>${new Date(item.createdAt).toLocaleTimeString()}</small></td>
                         <td><span class="badge ${item.status === "failed" ? "badge-scope-out" : "badge-scope-in"}">${item.status}</span></td>
                         <td style="text-align: center;">${item.attempts || 0}</td>
-                        <td><small style="color: #ef4444;">${item.lastError || "Ninguno"}</small></td>
+                        <td><small style="color: var(--color-danger);">${item.lastError || "Ninguno"}</small></td>
                       </tr>
                     `
                         )
@@ -287,12 +289,12 @@ export default async function DiagnosticView() {
 
       <!-- 2. Verificador de Scope -->
       <div class="card diagnostic-panel">
-        <h2>Verificador de Scope</h2>
+        <h2>3. Verificador de Scope</h2>
         <p class="subtitle">
-          Scope activo: <code>${SW_SCOPE}</code>. Comprobacion de que rutas quedan dentro o fuera del alcance de control del SW.
+          Scope activo: <code>${SW_SCOPE}</code>. Comprobación de qué rutas quedan dentro o fuera del alcance de control del SW.
         </p>
 
-        <div class="table-container">
+        <div class="table-container" tabindex="0" role="region" aria-label="Verificador de rutas en scope">
           <table class="scope-table">
             <thead>
               <tr>
@@ -325,53 +327,55 @@ export default async function DiagnosticView() {
 
       <!-- 3. Experimento de Scope Invalido a Proposito -->
       <div class="card diagnostic-panel">
-        <h2>Experimento: Scope invalido a proposito</h2>
+        <h2>4. Experimento: Scope inválido a propósito</h2>
         <p class="subtitle">
-          Intenta registrar el Service Worker con un scope superior o mas amplio que su carpeta, provocando un error de seguridad (<code>SecurityError</code>).
+          Intenta registrar el Service Worker con un scope superior o más amplio que su carpeta, provocando un error de seguridad (<code>SecurityError</code>).
         </p>
 
         <div class="experiment-actions">
           <button id="test-invalid-scope-btn" type="button" class="btn-warning">
-            Intentar registrar con scope invalido
+            ${icon("shield-alert", { size: 14 })}
+            <span>Intentar registrar con scope inválido</span>
           </button>
         </div>
 
         <div id="invalid-scope-feedback" class="feedback-box" style="display: none;"></div>
       </div>
 
-      <!-- 4. Herramienta de depuracion: Gestion de Cache Storage (Cache API) -->
+      <!-- 4. Gestion de Cache Storage -->
       <div class="card diagnostic-panel">
         <div class="diagnostic-panel-header">
-          <h2>Gestion de Cache Storage (Cache API)</h2>
+          <h2>5. Gestión de Cache Storage (Cache API)</h2>
           <button id="refresh-cache-btn" type="button" class="btn-action">
-            Actualizar lista
+            ${icon("refresh-cw", { size: 14 })}
+            <span>Actualizar lista</span>
           </button>
         </div>
         <p class="subtitle">
-          Recursos guardados en la cache activa. Usa <code>cache.delete()</code> para eliminar una entrada y probar datos desactualizados.
+          Recursos guardados en la caché activa. Usa <code>cache.delete()</code> para eliminar una entrada y probar revalidación.
         </p>
 
-        <div class="table-container">
+        <div class="table-container" tabindex="0" role="region" aria-label="Entradas almacenadas en Cache Storage">
           <table class="scope-table">
             <thead>
               <tr>
                 <th>Recurso en Cache</th>
-                <th style="width: 120px; text-align: center;">Accion</th>
+                <th style="width: 120px; text-align: center;">Acción</th>
               </tr>
             </thead>
             <tbody id="cache-table-body">
               ${
                 cachedEntries.length === 0
-                  ? `<tr><td colspan="2" style="text-align: center; color: #6b7280;">No hay entradas en cache todavia.</td></tr>`
+                  ? `<tr><td colspan="2" style="text-align: center; color: var(--text-muted);">No hay entradas en caché todavía.</td></tr>`
                   : cachedEntries
                       .map(
                         (entry) => `
                     <tr>
                       <td><code>${entry.path}</code></td>
                       <td style="text-align: center;">
-                        <button 
-                          type="button" 
-                          class="btn-clear delete-cache-entry-btn" 
+                        <button
+                          type="button"
+                          class="btn-clear delete-cache-entry-btn"
                           data-cache-url="${entry.url}"
                           title="Eliminar esta entrada de Cache Storage"
                         >
@@ -388,10 +392,10 @@ export default async function DiagnosticView() {
         </div>
       </div>
 
-      <!-- 5. Instalabilidad y Plataforma PWA (Requisitos 4 y 5) -->
+      <!-- 5. Instalabilidad y Plataforma PWA -->
       <div class="card diagnostic-panel">
         <div class="diagnostic-panel-header">
-          <h2>Instalabilidad y Plataforma PWA</h2>
+          <h2>6. Instalabilidad y Plataforma PWA</h2>
           <span class="badge-status ${installState.isStandalone ? "badge-state-activated" : "badge-state-installing"}">
             ${installState.isStandalone ? "STANDALONE (INSTALADA)" : "MODO NAVEGADOR"}
           </span>
@@ -448,22 +452,22 @@ export default async function DiagnosticView() {
         </div>
       </div>
 
-      <!-- 7. Diagnóstico de Almacenamiento (Persistencia previa) -->
+      <!-- 7. Diagnóstico de Almacenamiento -->
       <div class="card diagnostic-panel">
-        <h2>Diagnóstico de almacenamiento</h2>
+        <h2>7. Diagnóstico de Almacenamiento</h2>
         <p class="subtitle">Valores actuales guardados en el cliente (Ejercicio 3 — Persistencia).</p>
 
         <div class="diagnostic-row">
           <div>
             <strong>localStorage</strong> — tema
-            <p id="diag-theme-value">${theme ?? "(sin definir — usa claro por defecto)"}</p>
+            <p id="diag-theme-value">${theme ?? "(sin definir — sigue preferencia del sistema)"}</p>
           </div>
           <button id="clear-theme-btn" type="button" class="btn-clear">Limpiar</button>
         </div>
 
         <div class="diagnostic-row">
           <div>
-            <strong>sessionStorage</strong> — última búsqueda en Inicio
+            <strong>sessionStorage</strong> — última búsqueda en Catálogo
             <p id="diag-search-value">${search || "(vacío)"}</p>
           </div>
           <button id="clear-search-btn" type="button" class="btn-clear">Limpiar</button>
@@ -478,10 +482,10 @@ export default async function DiagnosticView() {
         </div>
       </div>
 
-      <!-- 8. Web Push Notifications, VAPID y Supabase (Unidad 4 — Ejercicio 6) -->
+      <!-- 8. Web Push Notifications, VAPID y Supabase -->
       <div class="card diagnostic-panel">
         <div class="diagnostic-panel-header">
-          <h2>Web Push Notifications & VAPID (Ejercicio 6)</h2>
+          <h2>8. Web Push Notifications &amp; VAPID (Ejercicio 6)</h2>
           <span class="badge-status ${pushDiag.isSubscribed ? "badge-state-activated" : "badge-state-installing"}">
             ${pushDiag.isSubscribed ? "PUSH ACTIVO (SUSCRITO)" : "SIN SUSCRIPCIÓN"}
           </span>
@@ -520,7 +524,7 @@ export default async function DiagnosticView() {
         <div class="diagnostic-row">
           <div>
             <strong>Endpoint de suscripción:</strong>
-            <p style="word-break: break-all; font-family: monospace; font-size: 0.8rem;">
+            <p style="word-break: break-all;">
               ${pushDiag.endpoint ? pushDiag.endpoint : "(sin suscripción activa)"}
             </p>
           </div>
@@ -529,14 +533,14 @@ export default async function DiagnosticView() {
         <div class="diagnostic-row">
           <div>
             <strong>Usuario activo en Supabase (public.users):</strong>
-            <p><code>${pushDiag.userId}</code> (ivanroko109)</p>
+            <p><code>${pushDiag.userId}</code></p>
           </div>
         </div>
 
         <div class="diagnostic-row">
           <div>
             <strong>Endpoints de la API de Notificaciones:</strong>
-            <p style="font-size: 0.8rem; line-height: 1.4;">
+            <p style="line-height: 1.5;">
               <code>GET ${pushDiag.endpoints.vapid}</code><br/>
               <code>POST ${pushDiag.endpoints.subscribe}</code><br/>
               <code>POST ${pushDiag.endpoints.unsubscribe}</code><br/>
@@ -545,7 +549,6 @@ export default async function DiagnosticView() {
           </div>
         </div>
 
-        <!-- Acciones Push -->
         <div class="diagnostic-row">
           <div>
             <strong>Acciones de prueba Web Push:</strong>
@@ -554,15 +557,15 @@ export default async function DiagnosticView() {
           <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
             ${
               pushDiag.isSubscribed
-                ? `<button id="btn-diag-unsubscribe-push" type="button" class="btn-warning">🔕 Cancelar Suscripción</button>`
-                : `<button id="btn-diag-subscribe-push" type="button" class="btn-action">🔔 Suscribirse a Push</button>`
+                ? `<button id="btn-diag-unsubscribe-push" type="button" class="btn-warning">${icon("bell-off", { size: 13 })}<span>Cancelar Suscripción</span></button>`
+                : `<button id="btn-diag-subscribe-push" type="button" class="btn-action">${icon("bell", { size: 13 })}<span>Suscribirse a Push</span></button>`
             }
-            <button id="btn-diag-resync-push" type="button" class="btn-clear">🔄 Resincronizar con Backend</button>
-            <button id="btn-diag-check-vapid" type="button" class="btn-clear">🔑 Probar VAPID Key</button>
+            <button id="btn-diag-resync-push" type="button" class="btn-clear">${icon("refresh-cw", { size: 13 })}<span>Resincronizar</span></button>
+            <button id="btn-diag-check-vapid" type="button" class="btn-clear">${icon("key", { size: 13 })}<span>Probar VAPID Key</span></button>
           </div>
         </div>
 
-        <div id="push-diag-feedback" class="feedback-box" style="display: none; margin-top: 0.75rem;"></div>
+        <div id="push-diag-feedback" class="feedback-box" style="display: none;"></div>
       </div>
     </section>
   `;

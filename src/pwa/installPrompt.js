@@ -118,7 +118,7 @@ export function initInstallPrompt() {
   });
 
   // 2. Captura del evento appinstalled
-  window.addEventListener("appinstalled", (event) => {
+  window.addEventListener("appinstalled", () => {
     console.log("[installPrompt] Evento 'appinstalled': la app fue instalada.");
     deferredPrompt = null;
     notifyListeners();

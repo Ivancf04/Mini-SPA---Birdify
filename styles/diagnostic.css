@@ -1,18 +1,39 @@
-/* ==========================================================
-   Sección de diagnóstico de storage y Service Worker
-   ========================================================== */
+/* ==========================================================================
+   DIAGNOSTIC PANEL — Fully Tokenized for Light & Dark Modes
+   ========================================================================== */
 
 .diagnostic-panel {
-  margin-top: 1.5rem;
+  margin-bottom: var(--sp-lg);
+}
+
+.diagnostic-panel-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--sp-sm);
+  margin-bottom: 6px;
+}
+
+.diagnostic-panel-header h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.diagnostic-panel .subtitle {
+  color: var(--text-secondary);
+  font-size: var(--fs-sm);
+  margin-bottom: var(--sp-md);
 }
 
 .diagnostic-row {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 1rem;
-  padding: 0.75rem 0;
-  border-bottom: 1px solid #e5e7eb;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .diagnostic-row:last-child {
@@ -20,93 +41,192 @@
 }
 
 .diagnostic-row p {
-  margin: 0.25rem 0 0;
-  font-family: monospace;
-  font-size: 0.85rem;
-  color: #374151;
+  margin: 4px 0 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.84rem;
+  color: var(--text-secondary);
   word-break: break-word;
 }
 
-.btn-clear {
-  background: #ef4444;
-  color: white;
-  border: none;
-  border-radius: 0.375rem;
-  padding: 0.4rem 0.85rem;
-  font-size: 0.8rem;
-  font-weight: 600;
-  cursor: pointer;
-  white-space: nowrap;
-  flex-shrink: 0;
+.diagnostic-input {
+  max-width: 420px;
+  margin-top: 6px;
+  font-size: var(--fs-sm);
 }
 
-.btn-clear:hover {
-  background: #dc2626;
-}
-
-/* Resaltado de activado */
+/* Status Badges */
+.badge-status,
 .badge-state-activated,
 .badge-state-active {
-  background: #d1fae5;
-  color: #065f46;
-  padding: 0.2rem 0.5rem;
-  border-radius: 4px;
-  font-weight: bold;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--color-success-bg);
+  color: var(--color-primary);
+  border: 1px solid var(--border-subtle);
+  padding: 4px 10px;
+  border-radius: var(--r-full);
+  font-family: var(--font-display);
+  font-size: var(--fs-xs);
+  font-weight: 700;
 }
 
-/* Tabla del verificador de scope */
+html[data-theme="dark"] .badge-status,
+html[data-theme="dark"] .badge-state-activated,
+html[data-theme="dark"] .badge-state-active {
+  color: var(--color-sub-container);
+}
+
+.badge-state-installing,
+.badge-warning {
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
+  padding: 3px 9px;
+  border-radius: var(--r-sm);
+  font-weight: 600;
+}
+
+.badge-success,
+.badge-scope-in {
+  background: var(--color-success-bg);
+  color: var(--color-primary);
+  padding: 3px 9px;
+  border-radius: var(--r-full);
+  font-weight: 700;
+}
+
+html[data-theme="dark"] .badge-success,
+html[data-theme="dark"] .badge-scope-in {
+  color: var(--color-sub-container);
+}
+
+.badge-scope-out {
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
+  padding: 3px 9px;
+  border-radius: var(--r-full);
+  font-weight: 700;
+}
+
+/* Tables inside Diagnostic Panels */
+.table-container {
+  overflow: auto;
+  max-inline-size: 100%;
+  container-type: inline-size;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--r-md);
+  margin-top: var(--sp-sm);
+}
+
 .scope-table {
   width: 100%;
-  border-collapse: collapse;
-  margin-top: 0.5rem;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.scope-table thead {
+  background: var(--color-component);
 }
 
 .scope-table th,
 .scope-table td {
-  padding: 0.5rem;
-  border-bottom: 1px solid #e5e7eb;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border-subtle);
   text-align: left;
-  font-size: 0.9rem;
+  font-size: var(--fs-sm);
 }
 
-/* Botones de acción */
+.scope-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.scope-table th {
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-secondary);
+}
+
+/* Diagnostic Action Buttons */
 .btn-action,
-.btn-warning {
-  padding: 0.4rem 0.8rem;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
+.btn-warning,
+.btn-clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: var(--r-sm);
+  font-family: var(--font-display);
   font-weight: 600;
-  font-size: 0.85rem;
+  font-size: var(--fs-xs);
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  border: 1px solid transparent;
+  transition:
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease;
 }
 
 .btn-action {
-  background: #2563eb;
-  color: white;
+  background: var(--gradient-primary-btn);
+  color: #fefefe;
+  box-shadow: var(--shadow-button);
+}
+
+.btn-action:hover {
+  background: var(--color-container);
 }
 
 .btn-warning {
-  background: #d97706;
-  color: white;
-  margin-top: 0.5rem;
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
+  border-color: rgba(168, 93, 0, 0.3);
 }
 
-/* Feedback de error de scope */
+.btn-warning:hover {
+  background: var(--color-warning);
+  color: #fefefe;
+}
+
+.btn-clear {
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
+  border-color: rgba(198, 40, 40, 0.28);
+}
+
+.btn-clear:hover {
+  background: var(--color-danger);
+  color: #fefefe;
+}
+
+/* Diagnostic Feedback Boxes */
+.feedback-box {
+  margin-top: var(--sp-sm);
+  padding: 12px 14px;
+  border-radius: var(--r-md);
+  font-size: var(--fs-sm);
+  background: var(--color-component);
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
+}
+
 .feedback-box--error {
-  margin-top: 0.75rem;
-  padding: 0.75rem;
-  background: #fee2e2;
-  color: #991b1b;
-  border-radius: 4px;
-  font-size: 0.85rem;
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
+  border-color: rgba(198, 40, 40, 0.32);
 }
 
 .feedback-box--success {
-  margin-top: 0.75rem;
-  padding: 0.75rem;
-  background: #dcfce7;
-  color: #166534;
-  border-radius: 4px;
-  font-size: 0.85rem;
-  border: 1px solid #86efac;
+  background: var(--color-success-bg);
+  color: var(--color-primary);
+  border-color: var(--border-strong);
+}
+
+html[data-theme="dark"] .feedback-box--success {
+  color: var(--color-sub-container);
 }

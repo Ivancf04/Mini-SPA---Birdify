@@ -1,0 +1,410 @@
+/* ==========================================================================
+   MOBILE-ALIGNED APP SHELL — 60px Surface Header, BottomNavBar & Containers
+   Translated directly from Birdify Mobile React Native StyleSheets
+   ========================================================================== */
+
+.site-header {
+  height: 60px;
+  background-color: var(--color-surface);
+  border-bottom: 1px solid var(--header-bottom-border);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  backdrop-filter: blur(10px);
+}
+
+.site-header__inner {
+  height: 100%;
+  max-width: 1420px;
+  margin-inline: auto;
+  padding-inline: clamp(16px, 3vw, 40px);
+  display: flex;
+  align-items: safe center;
+  justify-content: space-between;
+  gap: var(--sp-md);
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.logo-container {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.logo-container:hover {
+  text-decoration: none;
+  opacity: 0.9;
+}
+
+.app-logo {
+  width: 32px;
+  height: 32px;
+  margin-right: 8px;
+  object-fit: contain;
+  border-radius: var(--r-full);
+  display: block;
+}
+
+.logo-text {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--color-primary);
+  letter-spacing: -0.02em;
+}
+
+html[data-theme="dark"] .logo-text {
+  color: var(--color-primary-light);
+}
+
+/* Desktop Center Navigation */
+.main-nav {
+  display: none;
+  align-items: center;
+  gap: 4px;
+}
+
+@media (min-width: 920px) {
+  .main-nav {
+    display: flex;
+  }
+}
+
+.nav-link {
+  color: var(--text-secondary);
+  font-family: var(--font-display);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  padding: 6px 11px;
+  border-radius: var(--r-sm);
+  text-decoration: none;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.nav-link:hover {
+  background-color: var(--nav-active-bg);
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+html[data-theme="dark"] .nav-link:hover {
+  color: var(--color-primary-light);
+}
+
+.nav-link--active {
+  background-color: var(--nav-active-bg);
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+html[data-theme="dark"] .nav-link--active {
+  color: var(--color-primary-light);
+}
+
+/* Header Right Actions (iconButton + profileButton) */
+.header-right {
+  display: flex;
+  align-items: safe center;
+  gap: 10px;
+}
+
+.icon-button {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--r-full);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: background-color 0.15s ease;
+}
+
+.icon-button:hover {
+  background-color: var(--nav-active-bg);
+}
+
+.icon-button svg {
+  width: 19px;
+  height: 19px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.profile-button {
+  width: 32px;
+  height: 32px;
+  border-radius: 16px;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--color-component);
+  border: 0;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.profile-button:hover {
+  text-decoration: none;
+  box-shadow: 0 0 0 2px var(--color-sub-container);
+}
+
+.profile-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.header-divider {
+  height: 1px;
+  background-color: var(--header-divider);
+  border: 0;
+  margin: var(--sp-md) 0;
+}
+
+/* Main Content (listContent paddingHorizontal: 16, paddingTop: 8, paddingBottom: 110 on mobile) */
+.app-container {
+  flex: 1;
+  inline-size: 100%;
+  max-inline-size: 1420px;
+  margin-inline: auto;
+  padding-block: var(--sp-md) 110px;
+  padding-inline: clamp(16px, 3vw, 40px);
+}
+
+@media (min-width: 920px) {
+  .app-container {
+    padding-block: var(--sp-lg) var(--sp-xxl);
+  }
+}
+
+/* Mobile BottomNavBar */
+.bottom-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 64px;
+  background-color: var(--color-canvas);
+  border-top: 1px solid var(--header-bottom-border);
+  box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.05);
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 0 var(--sp-xs);
+  z-index: 98;
+}
+
+@media (min-width: 920px) {
+  .bottom-nav {
+    display: none;
+  }
+}
+
+.bottom-nav__item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 6px 4px;
+  color: var(--text-muted);
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.bottom-nav__item svg {
+  width: 20px;
+  height: 20px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.bottom-nav__item:hover {
+  text-decoration: none;
+  color: var(--color-primary);
+}
+
+.bottom-nav__item--active {
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+html[data-theme="dark"] .bottom-nav__item--active {
+  color: var(--color-primary-light);
+}
+
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--sp-md);
+  margin-bottom: var(--sp-lg);
+  padding-bottom: var(--sp-sm);
+  border-bottom: 1px solid var(--header-divider);
+}
+
+.page-subtitle {
+  color: var(--text-secondary);
+  margin: 4px 0 0;
+  max-width: 68ch;
+  font-size: var(--fs-sm);
+}
+
+.grid-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
+  gap: var(--sp-lg);
+}
+
+.grid-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--sp-md);
+  margin-bottom: var(--sp-lg);
+}
+
+.grid-2col {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--sp-lg);
+}
+
+@media (min-width: 860px) {
+  .grid-2col {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.grid-3col {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  gap: var(--sp-lg);
+}
+
+.grid-moderation {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-lg);
+}
+
+@media (min-width: 920px) {
+  .grid-moderation {
+    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+  }
+}
+
+/* 2-Column Split Showcase for Auth & Checkout on Desktop */
+.split-showcase {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-xl);
+  align-items: center;
+  max-inline-size: 1080px;
+  margin-inline: auto;
+  padding-block: var(--sp-md);
+}
+
+@media (min-width: 900px) {
+  .split-showcase {
+    grid-template-columns: minmax(0, 1.05fr) minmax(380px, 480px);
+    gap: var(--sp-xxl);
+    padding-block: var(--sp-xl);
+  }
+}
+
+.split-showcase__aside {
+  background-color: var(--color-primary);
+  color: #ffffff;
+  border-radius: var(--r-lg);
+  padding: clamp(24px, 3vw, 36px);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.split-showcase__aside h2 {
+  color: #ffffff;
+  margin: 0;
+  font-size: clamp(1.35rem, 2.4vw, 1.9rem);
+}
+
+.split-showcase__aside p {
+  color: rgba(255, 255, 255, 0.88);
+  margin: 0;
+  font-size: var(--fs-sm);
+}
+
+.split-showcase__bullets {
+  list-style: none;
+  padding: 0;
+  margin: 6px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: var(--fs-sm);
+  color: rgba(255, 255, 255, 0.95);
+}
+
+.split-showcase .auth-card {
+  max-inline-size: none;
+  width: 100%;
+  margin: 0;
+}
+
+.site-footer {
+  background-color: var(--color-surface);
+  color: var(--text-secondary);
+  border-top: 1px solid var(--header-divider);
+  padding: var(--sp-lg) var(--sp-md) 92px;
+  font-size: var(--fs-xs);
+}
+
+@media (min-width: 920px) {
+  .site-footer {
+    padding: var(--sp-lg) var(--sp-md);
+  }
+}
+
+.site-footer__inner {
+  max-inline-size: 1420px;
+  margin-inline: auto;
+  padding-inline: clamp(0px, 1.5vw, 24px);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: safe center;
+  gap: var(--sp-sm);
+}
+
+.site-footer a {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+html[data-theme="dark"] .site-footer a {
+  color: var(--color-primary-light);
+}

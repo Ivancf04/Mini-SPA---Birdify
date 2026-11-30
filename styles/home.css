@@ -1,147 +1,99 @@
+/* ==========================================================================
+   HOME, BULLETIN & CATALOG TOOLBAR STYLES
+   ========================================================================== */
 
-/* Encabezado de secc */
-.view-home h2 {
-  font-size: 1.25rem;
-  margin-block: 0 0.75rem;
-  color: #018547;
+.bulletin-panel {
+  margin-top: var(--sp-xxl);
+  background:
+    var(--gradient-card-accent),
+    var(--color-canvas);
 }
 
-.view-home .subtitle {
-  font-size: 0.85rem;
-  color: #6b7280;
-  margin-block: 0 1.25rem;
+.bulletin-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: var(--sp-md);
+  padding-bottom: var(--sp-sm);
+  border-bottom: 1px solid var(--border-subtle);
 }
 
-/* Buscador de aves (filtro con sessionStorage) */
-.search-input {
-  width: 100%;
-  padding: 0.6rem 0.85rem;
-  border: 1px solid #d1d5db;
-  border-radius: 0.5rem;
-  font-size: 0.9rem;
-  margin-bottom: 1.25rem;
-  font-family: inherit;
-}
-
-.search-input:focus {
-  outline: none;
-  border-color: #018547;
-}
-
-.no-results {
-  grid-column: 1 / -1;
-  text-align: center;
-  color: #6b7280;
-  font-size: 0.9rem;
-  padding: 1.5rem 0;
-}
-
-/* grid de tarjeta base celular 1 columna */
-.grid {
+.bulletin-grid {
   display: grid;
-  grid-template-columns: 1fr;   /* 1 col en celular */
-  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 12px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
 }
 
-/* tarjeta */
-.card {
-  background: white;
-  border-radius: 0.625rem;      /* rem en lugar de px*/
-  padding: 1.25rem;
-  box-shadow: 0 0.125rem 0.5rem rgba(0, 0, 0, 0.08);
+.bulletin-item {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--header-divider);
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
-  overflow: hidden;
+  gap: 4px;
+  font-size: var(--fs-sm);
 }
 
-.card-img {
-  width: 100%;
-  height: 10.5rem;
-  object-fit: cover;
-  border-radius: 0.375rem;
-  background-color: #e2e8f0;
+.content-panel ul {
+  margin: var(--sp-md) 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  column-gap: var(--sp-xl);
+  row-gap: 4px;
 }
 
-.card-body {
+.content-panel li {
+  margin: 0;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--header-divider);
+  font-size: var(--fs-sm);
+}
+
+.content-source {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: var(--r-full);
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: var(--color-success-bg);
+  color: var(--color-primary);
+  border: 1px solid var(--border-subtle);
+}
+
+html[data-theme="dark"] .content-source {
+  color: var(--color-sub-container);
+}
+
+.content-source--cache {
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
+}
+
+.catalog-toolbar {
   display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  flex-grow: 1;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--sp-lg);
 }
 
-.card h3 {
-  margin: 0;
-  font-size: 1.05rem;
-  color: #1e2761;
+.catalog-toolbar .search-box {
+  flex: 1 1 280px;
 }
 
-.card p {
-  margin: 0;
-  font-size: 0.875rem;
-  color: #374151;
-  line-height: 1.6;
-}
-
-.card small {
-  font-size: 0.75rem;
-  color: #6b7280;
-}
-
-.card a {
-  color: #1e2761;
-  font-weight: 600;
-  font-size: 0.875rem;
-  text-decoration: none;
-  margin-top: auto;    /* empuja el enlace al fondo */
-  align-self: flex-start;
-  border-bottom: 2px solid transparent;
-  transition: border-color 0.2s;
-  padding-top: 0.25rem;
-}
-
-.card a:hover {
-  border-bottom-color: #1e2761;
-}
-
-/* Estado de Error */
-.error-card {
-  background: #fef2f2;
-  border: 1px solid #fca5a5;
-  border-radius: 0.625rem;
-  padding: 1.5rem;
-  color: #991b1b;
-}
-
-.error-card h2,
-.error-card h3 {
-  color: #b91c1c;
-  margin-top: 0;
-}
-
-/* breakpoint tablet 600px */
-@media (min-width: 37.5rem) {   /* 600px */
-  .view-home h2 {
-    font-size: 1.5rem;
-  }
-
-  .grid {
-    grid-template-columns: repeat(2, 1fr);  /* 2 cols en tablet */
-  }
-}
-
-/* breakpoint desktop 900px */
-@media (min-width: 56.25rem) {  /* 900px */
-  .view-home h2 {
-    font-size: 1.75rem;
-  }
-
-  .grid {
-    grid-template-columns: repeat(3, 1fr);  /* 3 cols en desktop */
-    gap: 1.5rem;
-  }
-
-  .card {
-    padding: 1.5rem;
-  }
+.catalog-chips {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  flex-wrap: balance;
 }

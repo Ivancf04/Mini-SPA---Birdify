@@ -1,0 +1,148 @@
+/* ==========================================================================
+   BIRDIFY DESIGN SYSTEM — CSS Custom Properties (Mobile-Synced Single Source)
+   ========================================================================== */
+
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("../fonts/PlusJakartaSans-SemiBold.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("../fonts/PlusJakartaSans-Bold.woff2") format("woff2");
+  font-weight: 700 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Be Vietnam Pro";
+  src: url("../fonts/BeVietnamPro-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Be Vietnam Pro";
+  src: url("../fonts/BeVietnamPro-Medium.woff2") format("woff2");
+  font-weight: 500 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* Primary Palette — Action & Brand Anchors */
+  --color-primary: #154212;
+  --color-container: #305a27;
+  --color-sub-container: #90d880;
+  --color-spring-moss: #a3d494;
+  --color-primary-light: #305a27;
+  --color-primary-dark: #154212;
+
+  /* Surface & Canvas — Backgrounds & Materiality */
+  --color-surface: #f8f8f8;
+  --color-surface-dim: #e8dad8;
+  --color-canvas: #fefefe;
+  --color-component: #f7f8f7;
+  --color-deep-terrain: #1f3131;
+
+  /* Secondary & Accents */
+  --color-secondary-blue: #30628a;
+  --color-tertiary-brown: #553132;
+  --color-error: #8a1a1a;
+  --color-outline: #77796e;
+  --color-danger: #c62828;
+  --color-warning: #b26a00;
+  --color-success-bg: #eef7ec;
+  --color-warning-bg: #fff5e4;
+  --color-danger-bg: #fdecec;
+
+  /* Semantic Text & Dividers (matching React Native Colors) */
+  --text-primary: #1f3131;
+  --text-secondary: #5f6b5f;
+  --text-muted: #77796e;
+  --text-on-primary: #fefefe;
+  --header-bottom-border: rgba(0, 0, 0, 0.05);
+  --header-divider: rgba(31, 49, 49, 0.07);
+  --border-subtle: rgba(31, 49, 49, 0.07);
+  --border-strong: rgba(31, 49, 49, 0.16);
+  --nav-active-bg: rgba(21, 66, 18, 0.08);
+
+  /* Legacy compatibility aliases */
+  --bg: var(--color-surface);
+  --text: var(--text-primary);
+  --card-bg: var(--color-canvas);
+
+  /* Typography */
+  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-body: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+
+  --fs-xs: 0.6875rem; /* 11px */
+  --fs-sm: 0.8125rem; /* 13px */
+  --fs-md: 0.9375rem; /* 15px */
+  --fs-lg: 1.125rem; /* 18px */
+  --fs-xl: 1.625rem; /* 26px */
+  --fs-xxl: 2rem; /* 32px */
+  --fs-xxxl: 2.5rem; /* 40px */
+
+  /* Spacing */
+  --sp-xs: 4px;
+  --sp-sm: 8px;
+  --sp-md: 16px;
+  --sp-lg: 24px;
+  --sp-xl: 32px;
+  --sp-xxl: 48px;
+
+  /* Radii — clean product geometry instead of bubbly bento pills */
+  --r-xs: 4px;
+  --r-sm: 6px;
+  --r-md: 8px;
+  --r-lg: 10px;
+  --r-xl: 12px;
+  --r-full: 9999px;
+
+  /* Shadows — quiet surface separation, zero colored glows */
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-modal: 0 8px 24px rgba(0, 0, 0, 0.12);
+  --shadow-active: 0 1px 3px rgba(0, 0, 0, 0.06);
+  --shadow-button: none;
+}
+
+html[data-theme="dark"] {
+  --color-primary: #1f7a00;
+  --color-container: #154212;
+  --color-sub-container: #305a27;
+  --color-spring-moss: #154212;
+  --color-primary-light: #c2e8b8;
+  --color-primary-dark: #154212;
+
+  --color-surface: #121212;
+  --color-surface-dim: #1f1f1f;
+  --color-canvas: #1e1e1e;
+  --color-component: #2c2c2c;
+  --color-deep-terrain: #0b110d;
+
+  --color-secondary-blue: #4a90e2;
+  --color-tertiary-brown: #a67b7c;
+  --color-error: #ff5252;
+  --color-outline: #555555;
+  --color-danger: #ff5252;
+  --color-warning: #ffb74d;
+  --color-success-bg: rgba(31, 122, 0, 0.18);
+  --color-warning-bg: rgba(255, 183, 77, 0.14);
+  --color-danger-bg: rgba(255, 82, 82, 0.14);
+
+  --text-primary: #fefefe;
+  --text-secondary: #a0a0a0;
+  --text-muted: #888888;
+  --text-on-primary: #fefefe;
+  --header-bottom-border: rgba(255, 255, 255, 0.06);
+  --header-divider: rgba(255, 255, 255, 0.07);
+  --border-subtle: rgba(255, 255, 255, 0.07);
+  --border-strong: rgba(255, 255, 255, 0.15);
+  --nav-active-bg: rgba(194, 232, 184, 0.12);
+}

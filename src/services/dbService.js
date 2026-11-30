@@ -1,79 +1,65 @@
-// Versión fijada (8.0.4): debe coincidir con IDB_MODULE_URL en sw.js, que la precachea.
 import { openDB } from "https://cdn.jsdelivr.net/npm/idb@8.0.4/+esm";
 
 export const DB_NAME = "BirdifyDB";
-export const DB_VERSION = 2; // Migración: versión 2 incorpora store 'outbox'
+export const DB_VERSION = 3;
 export const STORE_NAME = "sightings";
 export const OUTBOX_STORE_NAME = "outbox";
+export const AUTH_KV_STORE = "auth_kv";
+export const USER_CACHE_STORE = "user_cache";
 
 let dbInstance = null;
 
-/**
- * Inicializa y retorna la instancia de la base de datos IndexedDB.
- * Migración controlada:
- * - Versión 1: store 'sightings' con índice 'by_category'.
- * - Versión 2: store 'outbox' con índices 'by_status' y 'by_createdAt'.
- * Maneja eventos 'blocked' y 'blocking' para advertir o cerrar conexiones antiguas.
- */
 export async function getDB() {
-  if (dbInstance) {
-    return dbInstance;
-  }
+  if (dbInstance) return dbInstance;
 
   dbInstance = await openDB(DB_NAME, DB_VERSION, {
-    upgrade(db, oldVersion, newVersion, transaction) {
-      console.log(`[IndexedDB] upgrade ejecutado: v${oldVersion} -> v${newVersion}`);
-
-      // Conservar / crear store sightings
+    upgrade(db) {
       if (!db.objectStoreNames.contains(STORE_NAME)) {
         const store = db.createObjectStore(STORE_NAME, {
           keyPath: "id",
           autoIncrement: true,
         });
         store.createIndex("by_category", "category", { unique: false });
-        console.log(`[IndexedDB] Store '${STORE_NAME}' e índice 'by_category' creados.`);
       }
 
-      // Versión 2: crear outbox para la cola de sincronización offline
       if (!db.objectStoreNames.contains(OUTBOX_STORE_NAME)) {
-        const outboxStore = db.createObjectStore(OUTBOX_STORE_NAME, {
+        const outbox = db.createObjectStore(OUTBOX_STORE_NAME, {
           keyPath: "clientRequestId",
         });
-        outboxStore.createIndex("by_status", "status", { unique: false });
-        outboxStore.createIndex("by_createdAt", "createdAt", { unique: false });
-        console.log(`[IndexedDB] Store '${OUTBOX_STORE_NAME}' e índices creados.`);
+        outbox.createIndex("by_status", "status", { unique: false });
+        outbox.createIndex("by_createdAt", "createdAt", { unique: false });
+      }
+
+      if (!db.objectStoreNames.contains(AUTH_KV_STORE)) {
+        db.createObjectStore(AUTH_KV_STORE);
+      }
+
+      if (!db.objectStoreNames.contains(USER_CACHE_STORE)) {
+        const cacheStore = db.createObjectStore(USER_CACHE_STORE, {
+          keyPath: "cacheKey",
+        });
+        cacheStore.createIndex("by_userScope", "userScope", { unique: false });
       }
     },
-    blocked(currentVersion, blockedVersion, event) {
-      console.warn(
-        `[IndexedDB] Actualización a v${blockedVersion} bloqueada por conexión activa en otra pestaña (v${currentVersion}).`
-      );
+    blocked(currentVersion, blockedVersion) {
       if (typeof window !== "undefined") {
         window.dispatchEvent(
-          new CustomEvent("birdify-db-blocked", {
-            detail: { currentVersion, blockedVersion },
-          })
+          new CustomEvent("birdify-db-blocked", { detail: { currentVersion, blockedVersion } })
         );
       }
     },
-    blocking(currentVersion, blockedVersion, event) {
-      console.warn(
-        `[IndexedDB] Esta conexión está bloqueando una actualización en otra pestaña. Cerrando conexión...`
-      );
+    blocking(currentVersion, blockedVersion) {
       if (dbInstance) {
         dbInstance.close();
         dbInstance = null;
       }
       if (typeof window !== "undefined") {
         window.dispatchEvent(
-          new CustomEvent("birdify-db-blocking", {
-            detail: { currentVersion, blockedVersion },
-          })
+          new CustomEvent("birdify-db-blocking", { detail: { currentVersion, blockedVersion } })
         );
       }
     },
     terminated() {
-      console.warn("[IndexedDB] La conexión de la base de datos fue terminada inesperadamente.");
       dbInstance = null;
     },
   });
@@ -81,9 +67,6 @@ export async function getDB() {
   return dbInstance;
 }
 
-/**
- * Genera un identificador único estable para la operación del cliente.
- */
 export function generateClientRequestId() {
   if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
     return crypto.randomUUID();
@@ -91,10 +74,51 @@ export function generateClientRequestId() {
   return `req_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
 }
 
-/**
- * 1. Guardar primero: Guarda localmente el avistamiento y encola la operación en outbox
- * en una SOLA transacción atómica de IndexedDB.
- */
+// Shared Auth Key-Value helpers (readable by Service Worker Background Sync)
+export async function setAuthKv(key, value) {
+  const db = await getDB();
+  await db.put(AUTH_KV_STORE, value, key);
+}
+
+export async function getAuthKv(key) {
+  const db = await getDB();
+  return db.get(AUTH_KV_STORE, key);
+}
+
+export async function removeAuthKv(key) {
+  const db = await getDB();
+  await db.delete(AUTH_KV_STORE, key);
+}
+
+// Scoped IndexedDB Data Cache (purged on signOut for non-public scopes)
+export async function getScopedCache(userScope, key) {
+  const db = await getDB();
+  return db.get(USER_CACHE_STORE, `${userScope || "anon"}::${key}`);
+}
+
+export async function setScopedCache(userScope, key, data) {
+  const db = await getDB();
+  await db.put(USER_CACHE_STORE, {
+    cacheKey: `${userScope || "anon"}::${key}`,
+    userScope: userScope || "anon",
+    key,
+    data,
+    updatedAt: Date.now(),
+  });
+}
+
+export async function clearPrivateUserCaches() {
+  const db = await getDB();
+  const tx = db.transaction(USER_CACHE_STORE, "readwrite");
+  const all = await tx.store.getAll();
+  for (const entry of all) {
+    if (entry.userScope !== "public") {
+      await tx.store.delete(entry.cacheKey);
+    }
+  }
+  await tx.done;
+}
+
 export async function saveSightingWithOutbox(sightingData) {
   const db = await getDB();
   const tx = db.transaction([STORE_NAME, OUTBOX_STORE_NAME], "readwrite");
@@ -104,37 +128,38 @@ export async function saveSightingWithOutbox(sightingData) {
   const clientRequestId = sightingData.clientRequestId || generateClientRequestId();
   const createdAt = sightingData.createdAt || new Date().toISOString();
 
-  // Registro del avistamiento local (diferenciando guardado local de confirmado por servidor)
   const localRecord = {
     ...sightingData,
     clientRequestId,
     createdAt,
-    syncStatus: "pending", // 'pending' | 'syncing' | 'synced' | 'failed'
+    syncStatus: "pending",
     serverConfirmed: false,
     syncError: null,
   };
 
-  // Se almacena en sightings. put devuelve la key asignada (id)
   const sightingId = await sightingsStore.put(localRecord);
   localRecord.id = sightingId;
 
-  // Se almacena en outbox la operación con el payload de negocio y metadatos de cola
   const outboxEntry = {
     clientRequestId,
     sightingId,
     payload: {
       clientRequestId,
+      bird_id: localRecord.bird_id || undefined,
       birdName: localRecord.birdName,
       location: localRecord.location,
       category: localRecord.category,
       date: localRecord.date,
       notes: localRecord.notes || "",
+      latitude: typeof localRecord.latitude === "number" ? localRecord.latitude : null,
+      longitude: typeof localRecord.longitude === "number" ? localRecord.longitude : null,
+      is_location_private: Boolean(localRecord.is_location_private),
       createdAt,
     },
     createdAt,
     attempts: 0,
     lastError: null,
-    status: "pending", // 'pending' | 'syncing' | 'failed'
+    status: "pending",
   };
 
   await outboxStore.put(outboxEntry);
@@ -143,43 +168,24 @@ export async function saveSightingWithOutbox(sightingData) {
   return { sightingId, clientRequestId, sighting: localRecord };
 }
 
-/**
- * 2. Operaciones sobre la cola outbox
- */
 export async function getAllOutbox() {
   const db = await getDB();
-  return await db.getAll(OUTBOX_STORE_NAME);
+  return db.getAll(OUTBOX_STORE_NAME);
 }
 
 export async function getOutboxCount() {
   const db = await getDB();
-  return await db.count(OUTBOX_STORE_NAME);
+  return db.count(OUTBOX_STORE_NAME);
 }
 
-export async function getOutboxItem(clientRequestId) {
-  const db = await getDB();
-  return await db.get(OUTBOX_STORE_NAME, clientRequestId);
-}
-
-export async function deleteFromOutbox(clientRequestId) {
-  const db = await getDB();
-  return await db.delete(OUTBOX_STORE_NAME, clientRequestId);
-}
-
-/**
- * Marca el avistamiento como sincronizado y confirmado tras respuesta exitosa del servidor,
- * y retira la operación de outbox conservando el registro en sightings.
- */
 export async function markSightingAsSynced(clientRequestId, serverResponse = {}) {
   const db = await getDB();
   const tx = db.transaction([STORE_NAME, OUTBOX_STORE_NAME], "readwrite");
   const sightingsStore = tx.objectStore(STORE_NAME);
   const outboxStore = tx.objectStore(OUTBOX_STORE_NAME);
 
-  // Retirar de outbox
   await outboxStore.delete(clientRequestId);
 
-  // Localizar el registro en sightings y actualizarlo
   const allSightings = await sightingsStore.getAll();
   const target = allSightings.find((s) => s.clientRequestId === clientRequestId);
 
@@ -190,6 +196,7 @@ export async function markSightingAsSynced(clientRequestId, serverResponse = {})
     target.syncedAt = new Date().toISOString();
     if (serverResponse?.sighting?.serverId) {
       target.serverId = serverResponse.sighting.serverId;
+      target.validation_status = serverResponse.sighting.validation_status || "pending";
     }
     await sightingsStore.put(target);
   }
@@ -198,9 +205,6 @@ export async function markSightingAsSynced(clientRequestId, serverResponse = {})
   return target;
 }
 
-/**
- * Actualiza el estado a 'failed' y registra el último error en outbox y en sightings.
- */
 export async function updateOutboxAttempt(clientRequestId, errorMessage) {
   const db = await getDB();
   const tx = db.transaction([STORE_NAME, OUTBOX_STORE_NAME], "readwrite");
@@ -227,9 +231,6 @@ export async function updateOutboxAttempt(clientRequestId, errorMessage) {
   await tx.done;
 }
 
-/**
- * Marca el estado como 'syncing' mientras está en tránsito.
- */
 export async function markSightingAsSyncing(clientRequestId) {
   const db = await getDB();
   const tx = db.transaction([STORE_NAME, OUTBOX_STORE_NAME], "readwrite");
@@ -252,22 +253,19 @@ export async function markSightingAsSyncing(clientRequestId) {
   await tx.done;
 }
 
-/**
- * Métodos existentes preservados para retrocompatibilidad
- */
 export async function saveSighting(sighting) {
   const db = await getDB();
-  return await db.put(STORE_NAME, sighting);
+  return db.put(STORE_NAME, sighting);
 }
 
 export async function getAllSightings() {
   const db = await getDB();
-  return await db.getAll(STORE_NAME);
+  return db.getAll(STORE_NAME);
 }
 
 export async function getSightingsByCategory(category) {
   const db = await getDB();
-  return await db.getAllFromIndex(STORE_NAME, "by_category", category);
+  return db.getAllFromIndex(STORE_NAME, "by_category", category);
 }
 
 export async function deleteSighting(id) {
@@ -277,7 +275,7 @@ export async function deleteSighting(id) {
   const outboxStore = tx.objectStore(OUTBOX_STORE_NAME);
 
   const sighting = await sightingsStore.get(id);
-  if (sighting && sighting.clientRequestId) {
+  if (sighting?.clientRequestId) {
     await outboxStore.delete(sighting.clientRequestId);
   }
   await sightingsStore.delete(id);

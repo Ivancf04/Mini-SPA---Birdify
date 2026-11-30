@@ -1,7 +1,7 @@
 {
-  "name": "Birdify - Avistamientos de aves",
+  "name": "Birdify — Repositorio Ornitológico & IA",
   "short_name": "Birdify",
-  "description": "Registra y consulta tus avistamientos de aves, también sin conexión.",
+  "description": "Repositorio ornitológico con pipeline de validación IA, analíticas avanzadas y bitácora offline-first.",
   "lang": "es",
   "id": "./",
   "start_url": "./",
@@ -9,8 +9,8 @@
   "display": "standalone",
   "display_override": ["standalone", "minimal-ui", "browser"],
   "orientation": "any",
-  "theme_color": "#018547",
-  "background_color": "#f7f8fb",
+  "theme_color": "#154212",
+  "background_color": "#F8F8F8",
   "icons": [
     {
       "src": "icons/icon-192.png",
@@ -31,7 +31,7 @@
       "purpose": "maskable"
     }
   ],
-  "categories": ["education", "nature", "utilities"],
+  "categories": ["education", "nature", "science"],
   "screenshots": [
     {
       "src": "screenshots/screenshot-desktop.png",
@@ -50,28 +50,32 @@
   ],
   "shortcuts": [
     {
-      "name": "Avistamientos",
+      "name": "Catálogo de Aves",
+      "short_name": "Catálogo",
+      "description": "Explora las especies registradas en Birdify",
+      "url": "./catalogo",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Analíticas",
+      "short_name": "Analíticas",
+      "description": "Consulta estadísticas y mapas de avistamientos",
+      "url": "./estadisticas",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Avistamientos Móviles",
       "short_name": "Avistamientos",
-      "description": "Registra y consulta tus avistamientos locales",
+      "description": "Explora los avistamientos enviados desde la app móvil Birdify",
       "url": "./avistamientos",
-      "icons": [
-        {
-          "src": "icons/icon-192.png",
-          "sizes": "192x192"
-        }
-      ]
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
     },
     {
       "name": "Diagnóstico PWA",
       "short_name": "Diagnóstico",
       "description": "Inspecciona el estado de la PWA y Service Worker",
       "url": "./diagnostico",
-      "icons": [
-        {
-          "src": "icons/icon-192.png",
-          "sizes": "192x192"
-        }
-      ]
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
     }
   ]
-}
+}

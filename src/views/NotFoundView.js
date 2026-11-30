@@ -1,8 +1,11 @@
+import { EmptyState } from "../components/ui.js";
+
 export default function NotFoundView() {
-  return `
-    <div class="card">
-      <h2>404 — Página no encontrada</h2>
-      <p>La ruta solicitada no existe.</p>
-    </div>
-  `;
+  return EmptyState({
+    title: "404 — Ruta fuera del mapa de vuelo",
+    subtitle: "La página solicitada no existe en Birdify o fue movida a otra sección.",
+    actionHref: "/",
+    actionLabel: "Volver al inicio",
+    iconName: "compass",
+  });
 }

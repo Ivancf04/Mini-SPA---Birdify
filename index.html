@@ -1,144 +1,202 @@
 <!DOCTYPE html>
 <html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Birdify — Repositorio Ornitológico &amp; Pipeline IA</title>
+    <meta
+      name="description"
+      content="Birdify: repositorio científico de aves conectado con la app móvil Birdify, validación IA y analíticas."
+    />
 
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Birdify — Catálogo de Aves</title>
-  <meta name="description" content="Birdify: catálogo de aves y bitácora de avistamientos que funciona sin conexión." />
-  <link rel="icon" href="data:," />
-  <link rel="preconnect" href="https://api.inaturalist.org" crossorigin />
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-  <link rel="preconnect" href="https://inaturalist-open-data.s3.amazonaws.com" />
-  <link rel="preconnect" href="https://static.inaturalist.org" />
+    <script>
+      (function () {
+        var l = window.location;
+        if (l.search[1] === "/") {
+          var decoded = l.search
+            .slice(1)
+            .split("&")
+            .map(function (s) {
+              return s.replace(/~and~/g, "&");
+            })
+            .join("?");
+          window.history.replaceState(null, null, l.pathname.slice(0, -1) + decoded + l.hash);
+        }
+        var isGh = l.hostname.endsWith("github.io");
+        var segs = l.pathname.split("/").filter(Boolean);
+        var baseHref = isGh && segs.length > 0 ? "/" + segs[0] + "/" : "/";
+        var base = document.createElement("base");
+        base.href = baseHref;
+        document.head.appendChild(base);
+      })();
+    </script>
 
-  <link rel="modulepreload" href="src/router/router.js" />
-  <link rel="modulepreload" href="src/views/HomeView.js" />
-  <link rel="modulepreload" href="src/views/AboutView.js" />
-  <link rel="modulepreload" href="src/views/SightingsView.js" />
-  <link rel="modulepreload" href="src/views/ItemDetailView.js" />
-  <link rel="modulepreload" href="src/views/DiagnosticView.js" />
-  <link rel="modulepreload" href="src/utils/storage.js" />
-  <link rel="modulepreload" href="src/services/dbService.js" />
-  <link rel="modulepreload" href="src/pwa/registerSW.js" />
-  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/idb@8.0.4/+esm" crossorigin />
+    <link rel="preconnect" href="https://fkeqiaunrfgvkpfuenpp.supabase.co" crossorigin />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 
-  <script type="text/javascript">
-    (function (l) {
-      if (l.search[1] === '/') {
-        var decoded = l.search.slice(1).split('&').map(function (s) {
-          return s.replace(/~and~/g, '&')
-        }).join('?');
-        window.history.replaceState(null, null,
-          l.pathname.slice(0, -1) + decoded + l.hash
-        );
-      }
-    }(window.location))
-  </script>
-
-
-  <link rel="stylesheet" href="styles/shell.css" />
-  <link rel="stylesheet" href="styles/home.css" />
-  <link rel="stylesheet" href="styles/theme.css" />
-
-  <link rel="preload" href="styles/sightings.css" as="style" onload="this.onload=null;this.rel='stylesheet'" />
-  <link rel="preload" href="styles/detail.css" as="style" onload="this.onload=null;this.rel='stylesheet'" />
-  <link rel="preload" href="styles/diagnostic.css" as="style" onload="this.onload=null;this.rel='stylesheet'" />
-  <noscript>
-    <link rel="stylesheet" href="styles/sightings.css" />
+    <link rel="stylesheet" href="styles/tokens.css" />
+    <link rel="stylesheet" href="styles/base.css" />
+    <link rel="stylesheet" href="styles/layout.css" />
+    <link rel="stylesheet" href="styles/components.css" />
+    <link rel="stylesheet" href="styles/shell.css" />
+    <link rel="stylesheet" href="styles/home.css" />
     <link rel="stylesheet" href="styles/detail.css" />
+    <link rel="stylesheet" href="styles/sightings.css" />
     <link rel="stylesheet" href="styles/diagnostic.css" />
-  </noscript>
 
-  <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#018547">
-  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
-  <link rel="apple-touch-icon" href="icons/apple-touch-icon-180.png">
-  <meta name="apple-mobile-web-app-title" content="Birdify">
-  <meta name="application-name" content="Birdify">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <link rel="apple-touch-startup-image"
+    <link rel="manifest" href="manifest.json" />
+    <meta name="theme-color" content="#F8F8F8" />
+    <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon-180.png" />
+    <meta name="apple-mobile-web-app-title" content="Birdify" />
+    <meta name="application-name" content="Birdify" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <link
+      rel="apple-touch-startup-image"
       href="icons/splash-1170x2532.png"
-      media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
-</head>
+      media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"
+    />
+  </head>
 
-<body>
+  <body>
+    <!-- Header idéntico al componente React Native de Birdify (60px, surface, logo circular 32px + acciones derechas) -->
+    <header class="site-header">
+      <div class="site-header__inner">
+        <div class="header-left">
+          <a href="/" data-link class="logo-container">
+            <img src="icons/logo-mobile.png" alt="Logo Birdify" class="app-logo" />
+            <span class="logo-text">Birdify</span>
+          </a>
+          <span
+            id="installed-badge"
+            class="badge badge--approved"
+            hidden
+            title="Ejecutándose en modo aplicación instalada"
+          >
+            App
+          </span>
+          <span id="network-badge" class="network-badge" role="status" aria-live="polite" hidden></span>
+        </div>
 
-  <header>
-    <div class="brand-group">
-      <h1>Birdify</h1>
-   
-      <span id="installed-badge" class="badge-installed" hidden title="Ejecutándose en modo aplicación">⚡ Instalada</span>
-    </div>
-    <nav>
-      <a href="/" data-link>Inicio</a>
-      <a href="/acerca" data-link>Nosotros</a>
-      <a href="/avistamientos" data-link>Avistamientos</a>
-      <a href="/diagnostico" data-link>Diagnóstico</a>
-      
-   
-      <button id="install-btn" class="btn-install" type="button" aria-label="Instalar app" hidden>
-        📲 Instalar app
-      </button>
+        <nav id="main-nav" class="main-nav" aria-label="Navegación principal"></nav>
 
+        <div class="header-right">
+          <button
+            id="install-btn"
+            class="icon-button"
+            type="button"
+            hidden
+            title="Instalar Birdify PWA"
+            aria-label="Instalar aplicación"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+            </svg>
+          </button>
 
-      <button id="install-guide-btn" class="btn-install btn-install--guide" type="button" aria-label="Guía de instalación" hidden>
-        💡 Cómo instalar
-      </button>
+          <button
+            id="install-guide-btn"
+            class="icon-button"
+            type="button"
+            hidden
+            title="Cómo instalar Birdify"
+            aria-label="Guía de instalación"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+            </svg>
+          </button>
 
-      <button
-        id="notification-permission-btn"
-        class="btn-notification"
-        type="button"
-        data-permission-state="default"
-        aria-label="Estado y permisos de notificaciones"
-      >
-        🔔 Activar avisos
-      </button>
+          <button
+            id="notification-permission-btn"
+            class="icon-button"
+            type="button"
+            data-permission-state="default"
+            title="Avisos y notificaciones Push"
+            aria-label="Notificaciones"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0" />
+            </svg>
+          </button>
 
-      <button id="theme-toggle" type="button" aria-label="Cambiar tema claro/oscuro">🌙</button>
+          <button
+            id="theme-toggle"
+            class="icon-button"
+            type="button"
+            title="Cambiar modo claro u oscuro"
+            aria-label="Cambiar tema claro u oscuro"
+          >
+            🌙
+          </button>
 
-      <span id="network-badge" class="network-badge" role="status" aria-live="polite" hidden></span>
-    </nav>
-  </header>
-
-
-  <div id="network-banner" class="network-banner" role="status" aria-live="polite" hidden></div>
-
- 
-  <div id="notification-banner" class="notification-banner" role="status" aria-live="polite" hidden></div>
-
-  <main id="app">
-    <div class="skeleton-loader" aria-label="Cargando contenido…" role="status">
-      <div class="skeleton-block title"></div>
-      <div class="skeleton-block card"></div>
-      <div class="skeleton-block card"></div>
-      <div class="skeleton-block card"></div>
-    </div>
-  </main>
-
-  <div id="install-modal" class="install-modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="install-modal-title">
-    <div class="install-modal-card">
-      <div class="install-modal-header">
-        <h3 id="install-modal-title">Cómo instalar Birdify</h3>
-        <button type="button" id="close-install-modal-btn" class="install-modal-close" aria-label="Cerrar modal">&times;</button>
+          <div id="header-auth-slot" style="display:flex; align-items:center; gap:8px;"></div>
+        </div>
       </div>
-      <div id="install-modal-content" class="install-modal-body">
-      
+    </header>
+
+    <div id="network-banner" class="network-banner" role="status" aria-live="polite" hidden></div>
+    <div
+      id="notification-banner"
+      class="notification-banner"
+      role="status"
+      aria-live="polite"
+      hidden
+    ></div>
+
+    <main id="app" class="app-container">
+      <div class="skeleton-loader" aria-label="Cargando contenido…" role="status">
+        <div class="skeleton-block title"></div>
+        <div class="skeleton-block card"></div>
+        <div class="skeleton-block card"></div>
       </div>
-      <div class="install-modal-footer">
-        <button type="button" id="dismiss-install-modal-btn" class="btn-action">Entendido</button>
+    </main>
+
+    <!-- BottomNavBar móvil sincronizada con la experiencia de Birdify Mobile -->
+    <nav id="bottom-nav" class="bottom-nav" aria-label="Navegación móvil"></nav>
+
+    <div
+      id="install-modal"
+      class="install-modal-backdrop"
+      hidden
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="install-modal-title"
+    >
+      <div class="install-modal-card">
+        <div class="install-modal-header">
+          <h3 id="install-modal-title">Cómo instalar Birdify PWA</h3>
+          <button
+            type="button"
+            id="close-install-modal-btn"
+            class="install-modal-close"
+            aria-label="Cerrar modal"
+          >
+            &times;
+          </button>
+        </div>
+        <div id="install-modal-content"></div>
+        <div style="margin-top: var(--sp-md); text-align:right;">
+          <button type="button" id="dismiss-install-modal-btn" class="btn btn--primary btn--sm">
+            Entendido
+          </button>
+        </div>
       </div>
     </div>
-  </div>
 
-  <footer>
-    <p>Todos los derechos reservados — Birdify</p>
-  </footer>
+    <footer class="site-footer">
+      <div class="site-footer__inner">
+        <span>© Birdify — Repositorio Central Ornitológico &amp; Pipeline IA</span>
+        <span>
+          <a href="/planes" data-link>Planes</a> ·
+          <a href="/diagnostico" data-link>Diagnóstico PWA</a> ·
+          <a href="/acerca" data-link>Nosotros</a>
+        </span>
+      </div>
+    </footer>
 
-  <script type="module" src="src/main.js"></script>
-</body>
-
+    <script type="module" src="src/main.js"></script>
+  </body>
 </html>
