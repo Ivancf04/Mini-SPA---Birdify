@@ -332,7 +332,7 @@ async function runVerification() {
       const deadKeys = generateTestPushKeys();
 
       // Persist the dead subscription in Supabase
-      const { data: insertData, error: insertError } = await supabase
+      const { error: insertError } = await supabase
         .from("push_subscriptions")
         .insert({
           user_id: testUserId,

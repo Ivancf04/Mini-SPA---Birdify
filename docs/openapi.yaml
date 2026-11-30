@@ -1,0 +1,127 @@
+openapi: 3.1.0
+info:
+  title: Birdify Ornithological Data & Repository API
+  version: 1.0.0
+  description: >
+    API RESTful de Birdify para la PWA (Freemium/Premium) y para consumo externo académico/comercial mediante API Keys.
+servers:
+  - url: http://localhost:3000/api/v1
+    description: Servidor local de desarrollo
+  - url: https://mini-spa-birdify.vercel.app/api/v1
+    description: Producción en Vercel
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: x-api-key
+paths:
+  /health:
+    get:
+      summary: Estado del API Gateway, Supabase, VAPID y último heartbeat del worker IA
+      responses:
+        "200":
+          description: Servicio saludable
+  /birds:
+    get:
+      summary: Catálogo paginado de especies ornitológicas
+      parameters:
+        - name: search
+          in: query
+          schema: { type: string }
+        - name: season
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: Lista de especies (ficha resumida)
+  /birds/{id}:
+    get:
+      summary: Ficha de especie (resumida en Plan Gratuito; completa en Plan Premium)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Detalle de especie
+  /stats/basic:
+    get:
+      summary: Estadísticas generales, top 5 especies, actividad de 30 días y mapa redondeado
+      responses:
+        "200":
+          description: Resumen gratuito
+  /stats/advanced/overview:
+    get:
+      security: [{ BearerAuth: [] }]
+      summary: Índices de diversidad (Shannon, Simpson, Pielou), rarezas, observadores y calidad IA
+      responses:
+        "200":
+          description: Panorama analítico Premium
+        "403":
+          description: Requiere suscripción Premium activa
+  /stats/export.csv:
+    get:
+      security: [{ BearerAuth: [] }]
+      summary: Descarga CSV de avistamientos aprobados (coordenadas privadas enmascaradas)
+      responses:
+        "200":
+          description: Archivo text/csv
+  /plans:
+    get:
+      summary: Planes disponibles (Gratuito $0, Mensual $99 MXN, Anual $800 MXN)
+      responses:
+        "200":
+          description: Lista de planes
+  /subscriptions/checkout:
+    post:
+      security: [{ BearerAuth: [] }]
+      summary: Checkout simulado de suscripción Premium
+      responses:
+        "200":
+          description: Suscripción activada
+        "402":
+          description: Tarjeta rechazada en simulador
+  /api-keys:
+    get:
+      security: [{ BearerAuth: [] }]
+      summary: Lista las API keys del suscriptor Premium y su uso diario
+      responses:
+        "200":
+          description: Lista de llaves
+    post:
+      security: [{ BearerAuth: [] }]
+      summary: Genera una nueva API key (mostrada completa una única vez)
+      responses:
+        "201":
+          description: API key generada
+  /data/sightings:
+    get:
+      security: [{ ApiKeyAuth: [] }]
+      summary: Consulta paginada por cursor de avistamientos validados por IA para uso externo
+      parameters:
+        - name: bird_id
+          in: query
+          schema: { type: string, format: uuid }
+        - name: bbox
+          in: query
+          description: "minLon,minLat,maxLon,maxLat"
+          schema: { type: string }
+        - name: cursor
+          in: query
+          schema: { type: string, format: date-time }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 50 }
+      responses:
+        "200":
+          description: Registros validados + encabezados X-RateLimit-Remaining
+        "401":
+          description: API key ausente o revocada
+        "429":
+          description: Cuota diaria agotada

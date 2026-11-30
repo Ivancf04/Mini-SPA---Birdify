@@ -1,24 +1,16 @@
-/**
- * server.js — Servidor backend local para Birdify
- * 
- * Importa la aplicación Express configurada en api/index.js
- * e inicializa la escucha en el puerto configurado (PORT || 3000).
- * 
- * Uso:
- *   npm start
- *   npm run dev
- */
+import { createApp } from "./server/app.js";
+import { loadEnv } from "./server/config/env.js";
 
-import app from "./api/index.js";
+const env = loadEnv();
+const app = createApp({ env });
 
-const PORT = Number(process.env.PORT) || 3000;
-
-app.listen(PORT, () => {
+app.listen(env.port, () => {
   console.log(`\n======================================================`);
-  console.log(` Birdify Backend Server activo en: http://localhost:${PORT}`);
-  console.log(`   - Health check:     http://localhost:${PORT}/api/health`);
-  console.log(`   - VAPID Public Key: http://localhost:${PORT}/api/vapid-public-key`);
-  console.log(`   - Avistamientos:    http://localhost:${PORT}/api/sightings`);
-  console.log(`   - Suscripciones:    http://localhost:${PORT}/api/subscribe`);
+  console.log(` Birdify PWA & API Gateway activo en: http://localhost:${env.port}`);
+  console.log(`   - PWA Web App:     http://localhost:${env.port}/`);
+  console.log(`   - Health check:    http://localhost:${env.port}/api/v1/health`);
+  console.log(`   - Catálogo Aves:   http://localhost:${env.port}/api/v1/birds`);
+  console.log(`   - Estadísticas:    http://localhost:${env.port}/api/v1/stats/basic`);
+  console.log(`   - API Comercial:   http://localhost:${env.port}/api/v1/data/sightings`);
   console.log(`======================================================\n`);
 });

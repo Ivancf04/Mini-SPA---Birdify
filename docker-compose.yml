@@ -1,0 +1,21 @@
+services:
+  ai-service:
+    build:
+      context: ./ai-service
+      dockerfile: Dockerfile
+    container_name: birdify-ai-validator
+    env_file:
+      - ./.env
+    environment:
+      - TFHUB_CACHE_DIR=/tmp/tfhub_modules
+      - POLL_INTERVAL_SECONDS=15
+      - BATCH_SIZE=25
+      - LLM_ENABLED=false
+    ports:
+      - "8001:8001"
+    volumes:
+      - birdify-tfhub-cache:/tmp/tfhub_modules
+    restart: unless-stopped
+
+volumes:
+  birdify-tfhub-cache:
