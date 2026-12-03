@@ -31,9 +31,25 @@
       })();
     </script>
 
-    <link rel="preconnect" href="https://fkeqiaunrfgvkpfuenpp.supabase.co" crossorigin />
     <link rel="preconnect" href="https://mini-spa-birdify.vercel.app" crossorigin />
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link rel="preconnect" href="https://inaturalist-open-data.s3.amazonaws.com" />
+    <link rel="preconnect" href="https://static.inaturalist.org" />
+
+    <link
+      rel="preload"
+      href="fonts/PlusJakartaSans-Bold.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="fonts/BeVietnamPro-Regular.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
 
     <link rel="modulepreload" href="src/main.js" />
     <link rel="modulepreload" href="src/config.js" />
@@ -44,6 +60,13 @@
     <link rel="modulepreload" href="src/services/authService.js" />
     <link rel="modulepreload" href="src/services/dbService.js" />
     <link rel="modulepreload" href="src/pwa/registerSW.js" />
+    <link rel="modulepreload" href="src/features/home/LandingView.js" />
+    <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/idb@8.0.4/+esm" crossorigin />
+    <link
+      rel="modulepreload"
+      href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.48.1/+esm"
+      crossorigin
+    />
 
     <link rel="stylesheet" href="styles/tokens.css" />
     <link rel="stylesheet" href="styles/base.css" />
@@ -171,7 +194,10 @@
             🌙
           </button>
 
-          <div id="header-auth-slot" style="display:flex; align-items:center; gap:8px;"></div>
+          <div
+            id="header-auth-slot"
+            style="display:flex; align-items:center; justify-content:flex-end; gap:8px; min-width:72px; min-height:32px;"
+          ></div>
         </div>
       </div>
     </header>

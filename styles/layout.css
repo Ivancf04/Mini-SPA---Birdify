@@ -181,6 +181,8 @@ html[data-theme="dark"] .nav-link--active {
 /* Main Content (listContent paddingHorizontal: 16, paddingTop: 8, paddingBottom: 110 on mobile) */
 .app-container {
   flex: 1;
+  min-height: 100vh;
+  min-height: 100dvh;
   inline-size: 100%;
   max-inline-size: 1420px;
   margin-inline: auto;

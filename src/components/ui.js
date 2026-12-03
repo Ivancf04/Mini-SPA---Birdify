@@ -78,14 +78,18 @@ export function ObserverAvatar({ userId, username = "?", profilePicUrl = null, s
   return `<span class="avatar-pill${sizeCls}" style="background:${bg};" aria-hidden="true">${initials}</span>`;
 }
 
-export function BirdCard(bird) {
+export function BirdCard(bird, { eager = false, highPriority = false } = {}) {
+  const imgAttrs = eager
+    ? `${highPriority ? 'fetchpriority="high" ' : ""}decoding="async"`
+    : 'loading="lazy" decoding="async"';
+
   return `
     <article class="bird-card" data-title="${escapeHtml((bird.common_name || "").toLowerCase())}">
       <div class="bird-card__media">
         ${
           bird.image_url
-            ? `<img src="${escapeHtml(bird.image_url)}" alt="${escapeHtml(bird.common_name)}" loading="lazy" decoding="async" />`
-            : `<div class="bird-card__placeholder"><img src="icons/bird-mark-white.png" alt="" aria-hidden="true" /></div>`
+            ? `<img src="${escapeHtml(bird.image_url)}" alt="${escapeHtml(bird.common_name)}" ${imgAttrs} />`
+            : `<div class="bird-card__placeholder"><img src="icons/bird-mark-white.png" alt="" aria-hidden="true" width="120" height="120" /></div>`
         }
       </div>
       <div class="bird-card__body">
