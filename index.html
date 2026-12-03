@@ -32,7 +32,18 @@
     </script>
 
     <link rel="preconnect" href="https://fkeqiaunrfgvkpfuenpp.supabase.co" crossorigin />
+    <link rel="preconnect" href="https://mini-spa-birdify.vercel.app" crossorigin />
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+
+    <link rel="modulepreload" href="src/main.js" />
+    <link rel="modulepreload" href="src/config.js" />
+    <link rel="modulepreload" href="src/router/router.js" />
+    <link rel="modulepreload" href="src/app/routes.js" />
+    <link rel="modulepreload" href="src/app/shell.js" />
+    <link rel="modulepreload" href="src/core/store.js" />
+    <link rel="modulepreload" href="src/services/authService.js" />
+    <link rel="modulepreload" href="src/services/dbService.js" />
+    <link rel="modulepreload" href="src/pwa/registerSW.js" />
 
     <link rel="stylesheet" href="styles/tokens.css" />
     <link rel="stylesheet" href="styles/base.css" />
@@ -40,12 +51,33 @@
     <link rel="stylesheet" href="styles/components.css" />
     <link rel="stylesheet" href="styles/shell.css" />
     <link rel="stylesheet" href="styles/home.css" />
-    <link rel="stylesheet" href="styles/detail.css" />
-    <link rel="stylesheet" href="styles/sightings.css" />
-    <link rel="stylesheet" href="styles/diagnostic.css" />
+
+    <link
+      rel="preload"
+      href="styles/detail.css"
+      as="style"
+      onload="this.onload=null;this.rel='stylesheet'"
+    />
+    <link
+      rel="preload"
+      href="styles/sightings.css"
+      as="style"
+      onload="this.onload=null;this.rel='stylesheet'"
+    />
+    <link
+      rel="preload"
+      href="styles/diagnostic.css"
+      as="style"
+      onload="this.onload=null;this.rel='stylesheet'"
+    />
+    <noscript>
+      <link rel="stylesheet" href="styles/detail.css" />
+      <link rel="stylesheet" href="styles/sightings.css" />
+      <link rel="stylesheet" href="styles/diagnostic.css" />
+    </noscript>
 
     <link rel="manifest" href="manifest.json" />
-    <meta name="theme-color" content="#F8F8F8" />
+    <meta name="theme-color" content="#154212" />
     <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
     <link rel="apple-touch-icon" href="icons/apple-touch-icon-180.png" />
     <meta name="apple-mobile-web-app-title" content="Birdify" />
@@ -66,7 +98,14 @@
       <div class="site-header__inner">
         <div class="header-left">
           <a href="/" data-link class="logo-container">
-            <img src="icons/logo-mobile.png" alt="Logo Birdify" class="app-logo" />
+            <img
+              src="icons/logo-mobile.png"
+              alt="Logo Birdify"
+              class="app-logo"
+              width="32"
+              height="32"
+              decoding="async"
+            />
             <span class="logo-text">Birdify</span>
           </a>
           <span

@@ -7,6 +7,7 @@
  *   + compartirFicha(titulo, texto, url) + alertas Web Push.
  */
 
+import { BASE_PATH } from "../../config.js";
 import { escapeHtml, delegate, showToast } from "../../core/dom.js";
 import { apiClient } from "../../services/apiClient.js";
 import { getScopedCache, setScopedCache } from "../../services/dbService.js";
@@ -626,10 +627,8 @@ export const SightingsFeature = {
       const birdName = btn.dataset.shareBird || "Ave en Birdify";
       const author = btn.dataset.shareAuthor || "comunidad";
       const birdId = btn.dataset.shareBirdId || "";
-      const shareUrl = new URL(
-        birdId ? `/aves/${birdId}` : "/avistamientos",
-        window.location.origin
-      ).href;
+      const relativePath = birdId ? `aves/${encodeURIComponent(birdId)}` : "avistamientos";
+      const shareUrl = new URL(`${BASE_PATH}${relativePath}`, window.location.origin).href;
       compartirFicha(
         `Avistamiento de ${birdName} en Birdify`,
         `Observación móvil de ${birdName} reportada por @${author} y validada en Birdify.`,

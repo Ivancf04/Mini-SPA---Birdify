@@ -87,12 +87,20 @@ export function renderLineChartSvg(points, { xKey, yKey, height = 185 }) {
 }
 
 export function renderGeoMapSvg(points, { isDensity = false } = {}) {
-  if (!points || points.length === 0) {
+  const validPoints = (points || [])
+    .map((p) => {
+      const lat = Number(p.lat ?? p.latitude ?? p.cell_lat);
+      const lon = Number(p.lon ?? p.lng ?? p.longitude ?? p.cell_lon);
+      return { raw: p, lat, lon };
+    })
+    .filter((item) => Number.isFinite(item.lat) && Number.isFinite(item.lon));
+
+  if (validPoints.length === 0) {
     return `<p class="page-subtitle">No hay coordenadas públicas aprobadas para mostrar en el mapa.</p>`;
   }
 
-  const lats = points.map((p) => Number(p.lat ?? p.cell_lat));
-  const lons = points.map((p) => Number(p.lon ?? p.cell_lon));
+  const lats = validPoints.map((item) => item.lat);
+  const lons = validPoints.map((item) => item.lon);
   const minLat = Math.min(22.7, ...lats) - 0.15;
   const maxLat = Math.max(28.0, ...lats) + 0.15;
   const minLon = Math.min(-115.0, ...lons) - 0.2;
@@ -101,13 +109,11 @@ export function renderGeoMapSvg(points, { isDensity = false } = {}) {
   const w = 640;
   const h = 340;
   const maxCount = isDensity
-    ? Math.max(...points.map((p) => Number(p.sighting_count || 1)), 1)
+    ? Math.max(...validPoints.map((item) => Number(item.raw.sighting_count || 1)), 1)
     : 1;
 
-  const circles = points
-    .map((p) => {
-      const lat = Number(p.lat ?? p.cell_lat);
-      const lon = Number(p.lon ?? p.cell_lon);
+  const circles = validPoints
+    .map(({ raw: p, lat, lon }) => {
       const x = ((lon - minLon) / (maxLon - minLon)) * (w - 48) + 24;
       const y = h - (((lat - minLat) / (maxLat - minLat)) * (h - 48) + 24);
       if (isDensity) {
@@ -116,7 +122,7 @@ export function renderGeoMapSvg(points, { isDensity = false } = {}) {
         const alpha = (0.34 + (cnt / maxCount) * 0.54).toFixed(2);
         return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="rgba(43, 89, 35, ${alpha})" stroke="#90D880" stroke-width="1.4"><title>Celda (${lat}, ${lon}): ${cnt} avistamientos · ${escapeHtml(p.species_richness)} especies</title></circle>`;
       }
-      const label = escapeHtml(p.common_name || "Avistamiento");
+      const label = escapeHtml(p.common_name || p.title || p.birdName || "Avistamiento");
       return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" fill="var(--color-primary)" stroke="#FEFEFE" stroke-width="1.6"><title>${label} (${lat}, ${lon})</title></circle>`;
     })
     .join("");

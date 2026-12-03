@@ -58,9 +58,9 @@ export default async function LandingView() {
     <section class="hero-banner">
       <img src="icons/bird-mark-white.png" alt="" aria-hidden="true" class="hero-banner__watermark" />
       <div style="position:relative; z-index:1;">
-        <h2 style="margin-top: 0;">
+        <h1 style="margin-top: 0;">
           Consulta y analítica de los avistamientos enviados desde la app móvil Birdify
-        </h2>
+        </h1>
         <p>
           Cada reporte capturado en campo desde la aplicación móvil pasa por nuestro pipeline de
           validación automática antes de integrarse al repositorio científico y a la API de datos.

@@ -452,6 +452,7 @@ html[data-theme="dark"] .stat-card__value {
   object-fit: contain;
 }
 
+.hero-banner h1,
 .hero-banner h2 {
   color: #ffffff;
   font-size: clamp(1.45rem, 2.8vw, 2.1rem);
